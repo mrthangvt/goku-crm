@@ -23,6 +23,7 @@ async function boot(extraEnv = {}) {
   const env = { ...baseEnv, PORT: String(port), DATA_DIR: dataDir, PUBLIC_URL: base, ...extraEnv };
   const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/index.js'], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let errs = ''; child.stderr.on('data', b => { errs += b; });
+  try {
   const req = async (url, { method = 'GET', cookie = '', body } = {}) => {
     const r = await fetch(base + url, { method, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const t = await r.text();
@@ -47,6 +48,7 @@ async function boot(extraEnv = {}) {
   ]));
   assert.equal(r.status, 200, r.text);
   return { req, C, ids, child, dataDir, errs: () => errs, today };
+  } catch (e) { child.kill(); throw new Error(e.message + '\n' + errs.slice(-2000)); }
 }
 
 test('V5.5 cài đặt trợ lý riêng từng người: chỉ đọc / ghi của chính mình, kiểm tra dữ liệu, tên mặc định theo Admin', { skip: ok ? false : 'thiếu express' }, async () => {
@@ -147,7 +149,8 @@ test('V5.5 OpenAI (giả lập) gọi công cụ nhiều lượt: chỉ nhận d
     return { text: '**Kết quả**\n- ' + (m ? '[Mở hợp đồng](' + m[0] + ')' : 'không có') + '\n- [Trang quản trị](goku://adminCenter/brand)\n- [Lạ](javascript:alert(1))\n- [Hồ sơ HĐ ngoài quyền](goku://rec/contract/id_HĐ-LONG-02)\n- [Tài liệu](https://example.com/a)' };
   });
   await new Promise(r => M.srv.listen(0, '127.0.0.1', r));
-  const S = await boot({ OPENAI_API_KEY: 'sk-test', AI_PROVIDER: 'openai', OPENAI_MODEL: 'gpt-6.1-sol', OPENAI_REASONING: 'low', OPENAI_BASE_URL: `http://127.0.0.1:${M.srv.address().port}` });
+  let S;
+  try { S = await boot({ OPENAI_API_KEY: 'sk-test', AI_PROVIDER: 'openai', OPENAI_MODEL: 'gpt-6.1-sol', OPENAI_REASONING: 'low', OPENAI_BASE_URL: `http://127.0.0.1:${M.srv.address().port}` }); } catch (e) { M.srv.close(); M.srv.closeAllConnections?.(); throw e; }
   try {
     const { req, C } = S;
     const ask = (c, message) => req('/api/assistant/ask', { method: 'POST', cookie: c, body: { message } });
@@ -196,7 +199,7 @@ test('V5.5 OpenAI (giả lập) gọi công cụ nhiều lượt: chỉ nhận d
     const u = db.prepare("SELECT COUNT(*) n, SUM(input_tokens) i FROM ai_usage WHERE kind='assistant'").get();
     db.close();
     assert.ok(u.n >= 3 && u.i >= 1200, 'ghi ai_usage kind assistant (cộng dồn các lượt)');
-  } finally { S.child.kill(); M.srv.close(); }
+  } finally { S.child.kill(); M.srv.close(); M.srv.closeAllConnections?.(); }
 });
 
 test('V5.5 Claude (giả lập) gọi công cụ huong_dan → trả lời kèm liên kết; Claude lỗi → trả lời theo luật', { skip: ok ? false : 'thiếu express' }, async () => {
@@ -213,7 +216,8 @@ test('V5.5 Claude (giả lập) gọi công cụ huong_dan → trả lời kèm 
     s.end(JSON.stringify({ model: 'claude-mock', stop_reason: 'end_turn', usage, content: [{ type: 'text', text: e ? `**${e.tieu_de}**\n${e.cac_buoc.map((x, i) => `- ${i + 1}. ${x}`).join('\n')}\n[Mở ${e.mo_toi}](${e.lien_ket})` : 'Không có quyền.' }] }));
   }); });
   await new Promise(r => mock.listen(0, '127.0.0.1', r));
-  const S = await boot({ ANTHROPIC_API_KEY: 'sk-test', AI_PROVIDER: 'anthropic', ANTHROPIC_BASE_URL: `http://127.0.0.1:${mock.address().port}` });
+  let S;
+  try { S = await boot({ ANTHROPIC_API_KEY: 'sk-test', AI_PROVIDER: 'anthropic', ANTHROPIC_BASE_URL: `http://127.0.0.1:${mock.address().port}` }); } catch (e) { mock.close(); mock.closeAllConnections?.(); throw e; }
   try {
     const { req, C } = S;
     let r = await req('/api/assistant/ask', { method: 'POST', cookie: C.hr, body: { message: 'Cài nhắc chấm công cho cả công ty ở đâu?', history: [{ role: 'user', text: 'chào em' }, { role: 'bot', text: 'Em chào chị' }] } });
@@ -231,5 +235,5 @@ test('V5.5 Claude (giả lập) gọi công cụ huong_dan → trả lời kèm 
     assert.equal(r.status, 200);
     assert.equal(r.data.source, 'rules', 'AI lỗi → trả lời theo luật');
     assert.match(r.data.answer, /Lead Vạn Xuân/);
-  } finally { S.child.kill(); mock.close(); }
+  } finally { S.child.kill(); mock.close(); mock.closeAllConnections?.(); }
 });

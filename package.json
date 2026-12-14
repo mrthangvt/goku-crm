@@ -14,7 +14,7 @@
     "create-admin": "node --disable-warning=ExperimentalWarning scripts/create-admin.js",
     "reset-password": "node --disable-warning=ExperimentalWarning scripts/reset-password.js",
     "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-timeout=180000 test/*.test.js",
     "ui-check": "node scripts/ui-check.mjs",
     "migrate": "node --disable-warning=ExperimentalWarning scripts/migrate-from.js",
     "capacity": "node --disable-warning=ExperimentalWarning scripts/capacity.mjs",
