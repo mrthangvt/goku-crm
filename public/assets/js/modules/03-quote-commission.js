@@ -101,7 +101,7 @@
  </aside></div>`;}
  drawDealV16=v22QuoteDrawer;
  // editing service allocations must not be lost during DOM recalculation
- window.v22MoneyInput=function(el){let n=asNumber(el.value);el.value=vn(n)};
+ window.v22MoneyInput=function(el){const raw=el.value,n=asNumber(raw),out=vn(n);if(out===raw)return;let at=null;try{at=el===document.activeElement?el.selectionStart:null}catch(e){}el.value=out;const IG=window.GOKU&&window.GOKU.inputGuard;if(at!=null&&IG){const p=IG.caretAfterFormat(raw,at,out);try{el.setSelectionRange(p,p)}catch(e){}}}; // V5.22: giữ vị trí con trỏ
  window.v22CollectService=function(){return [...document.querySelectorAll('#v22-serviceList .v22-serviceRow')].map((el,i)=>({id:i+1,service:el.querySelector('select')?.value||'Chụp ảnh',amount:asNumber(el.querySelector('input')?.value),vat:el.querySelectorAll('select')[1]?.value||v23VatDefault(el.querySelector('select')?.value)}));};
  window.v23ServiceChanged=function(el){const row=el.closest('.v22-serviceRow');const vat=row?.querySelectorAll('select')[1];if(vat)vat.value=v23VatDefault(el.value);v22UpdateLive();};
  window.v22AddService=function(){const box=$('#v22-serviceList');if(!box)return;let s=v22CollectService(),n=s.length;box.insertAdjacentHTML('beforeend',v22ServiceRow({service:'Chụp ảnh',amount:0,vat:'8'},n));v22UpdateLive();};

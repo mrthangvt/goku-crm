@@ -13,7 +13,7 @@ const SERVICE_KEYWORDS=[
 ];
 const DATE=()=>new Date().toLocaleString('vi-VN');
 const role=()=>state.v2Role||'admin';
-const canUse=()=>['admin','bod','sales','sales_director','mkt_lead','mkt_staff'].includes(role());
+const canUse=()=>['admin','bod','sales','sales_director','mkt_lead','mkt_staff','project_admin'].includes(role()); // V5.22: + Admin hồ sơ (làm hợp đồng)
 window.v25CanUse=canUse; // V4.8
 const canEdit=()=>role()==='admin';
 const canApprove=()=>role()==='admin';

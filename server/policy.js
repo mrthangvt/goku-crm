@@ -8,7 +8,7 @@ export const DEPT_BY_ROLE = {
 };
 export function canUseAI(user, settings) {
   if (!user) return false;
-  if (user.role === 'admin') return true;
+  if (user.role === 'admin' || user.role === 'project_admin') return true; // V5.22: Admin hồ sơ (làm hợp đồng) dùng AI Báo giá
   if (!BUSINESS.has(user.role)) return false;
   const dept = DEPT_BY_ROLE[user.role];
   const decision = settings?.permissions?.[dept]?.aiQuotes;

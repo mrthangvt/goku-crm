@@ -88,3 +88,9 @@
   .v51c-comed .field{width:100%}.v51c-comed label{flex:1 1 40%}
   .v51c-bar{flex-direction:column;align-items:stretch}.v51c-fchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.v51c-fchip{flex:0 0 auto}
 }
+/* V5.22 · Hợp đồng: chờ xoá, gợi ý bộ lọc, nút xoá bộ lọc */
+.g32-tag.g522-pdel{background:#fff1f2;color:#be123c;border:1px dashed #fda4af}
+tr.g522-pdelrow td{opacity:.72}
+tr.g522-pdelrow td b{text-decoration:line-through;text-decoration-color:#fda4af}
+.g522-hint{margin-top:8px}
+.g522-reset{white-space:nowrap}

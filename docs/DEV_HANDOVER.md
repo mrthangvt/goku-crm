@@ -135,6 +135,9 @@ Quy tắc:
 - **V5.20** Admin làm được việc Kế toán (phiếu thu, chi hoa hồng, hợp đồng); Cơ hội có cột Ngày tạo + lọc theo tháng + link Profile/Maptour/thư mục báo giá sửa được (`state.resourceLinks`); nút đóng nổi cho khung chi tiết (`v520/drawer-close.js`); @Tất cả cho mọi thành viên (trừ kênh toàn công ty).
 - **V5.21** Kế toán gửi HĐN → tự lập Phiếu thu; xuất chính thức → phiếu "đã xuất hoá đơn"; thu tiền → đóng luồng hồ sơ, tệp chuyển `accArchive` (`server/contracts-v515.js`: `autoReceiptOnDraft/OnIssue/archiveCycle`); tab Chờ xác nhận / Chờ thanh toán (`tabOf` trong `v519/contracts-filter.js`); đính kèm bằng link + XML; email nhận hoá đơn; chat điện thoại bám bàn phím, nút ⋯ (`v521/chat-mobile.js`), nút thả cảm xúc dưới tin; CSS chống zoom iOS.
 
+- **V5.22** CI/CD GitHub Actions; Cơ hội bắt buộc Ngày chốt (lọc tháng theo ngày chốt); Hợp đồng: bộ lọc chuẩn hoá, Admin hồ sơ xoá / chờ xoá, HĐ huỷ → huỷ phiếu chờ xác nhận + đóng việc (công nợ 0); Admin hồ sơ dùng AI Báo giá & gắn link báo giá; thông báo đơn từ tự đọc khi đơn đã xử lý; `v522/input-guard.js` chống nhảy chữ khi gõ tiếng Việt và giảm tải khi cửa sổ không dùng (xem `CHANGELOG_V522.md`).
+- "Admin làm hợp đồng" = vai trò `project_admin` (Admin hồ sơ dự án / Sales Admin); "Admin quản trị" = `admin` (mọi quyền).
+
 ### Gợi ý backlog
 
 - Hai test lỗi sẵn từ trước, phụ thuộc ngày giờ: `email-mkt-v47.test.js` và `pmx-v513.test.js` (không liên quan thay đổi gần đây) – nên sửa để CI xanh.

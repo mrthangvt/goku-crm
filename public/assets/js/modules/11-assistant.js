@@ -245,6 +245,7 @@ render=function(){_render30();augmentAdmin();augmentOA();if(page==='aiQuotes'){l
 window.addEventListener('resize',()=>{if(!document.getElementById('v30-robot'))return;placeFloating();});
 // Browser timers only: no claim of background service. The interface updates while the page remains open.
 setInterval(()=>{
+ if(document.hidden||(window.GOKU?.appIdle&&window.GOKU.appIdle()))return; // V5.22: cửa sổ không dùng → không quét toàn bộ việc / hợp đồng mỗi 4 giây
  if(!document.getElementById('v30-robot')||state.assistantConfig?.enabled===false)return;
  if(V().chatOpen||window.GOKU?.v53?.isOpen?.())return;
  const should=assistantJobs().length>0&&!(+V().noticeClosedUntil[role()]>now());

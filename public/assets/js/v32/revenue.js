@@ -17,6 +17,17 @@
   var fmtDate = function (s) { if (!s) return '—'; var p = String(s).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; };
   var uid = function (p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   var CSTATUS = ['Nháp', 'Đã ký', 'Đang thực hiện', 'Hoàn thành', 'Đã huỷ'];
+  // V5.22: "Chờ xoá" = Đã huỷ + cờ pendingDelete (công nợ về 0 như HĐ huỷ, Admin hồ sơ xoá hẳn hoặc khôi phục). Chỉ dùng ở bộ lọc / nhãn.
+  var PENDING_DEL = 'Chờ xoá', FSTATUS = CSTATUS.concat([PENDING_DEL]);
+  var fold = function (s) { return String(s == null ? '' : s).normalize('NFC').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  /** HĐ khớp lựa chọn ở ô Trạng thái (so không dấu, "huỷ"/"hủy" như nhau) */
+  function statusMatch(c, want) {
+    if (!want || want === 'Tất cả trạng thái') return true;
+    if (want === PENDING_DEL) return c.pendingDelete === true;
+    if (fold(want) === fold('Đã huỷ')) return isCancelled(c) && c.pendingDelete !== true;
+    return fold(c.status) === fold(want);
+  }
+  var isCancelled = function (c) { return !!c && (c.status === 'Đã huỷ' || fold(c.status) === fold('Đã huỷ')); };
   var RSTATUS = ['Chờ xác nhận', 'Đã xác nhận', 'Đã huỷ'];
   var METHODS = ['Chuyển khoản', 'Tiền mặt', 'Chuyển khoản cá nhân', 'Bù trừ công nợ', 'Khác'];
   var CTYPES = { contract: 'Hợp đồng', nocontract: 'Không ký HĐ – thanh toán cá nhân' };
@@ -25,7 +36,7 @@
   var cf = { q: '', status: 'Tất cả trạng thái', sales: 'Tất cả Sales' }, rf = { q: '', status: 'Tất cả trạng thái', month: '' };
   var role = function () { return G.mode === 'server' ? G.user.role : (state.v2Role || 'admin'); };
   var canEdit = function () { return ['admin', 'project_admin'].indexOf(role()) >= 0; };
-  var canDelete = function () { return role() === 'admin'; };
+  var canDelete = function () { return ['admin', 'project_admin'].indexOf(role()) >= 0; }; // V5.22: Admin hồ sơ (làm hợp đồng) được xoá / chuyển chờ xoá – máy chủ đã cho PREPARERS từ trước
   var canConfirm = function () { return role() === 'accountant' || role() === 'admin'; }; // V5.20: Admin làm được việc của Kế toán
   // V5.8: Kế toán lập phiếu thu / hoá đơn nháp trên CRM (máy chủ: API modul Hợp đồng; lõi chỉ cho Admin hồ sơ lập qua đồng bộ)
   var canReceipt = function () { return canEdit() || (canConfirm() && !!G.pay58); };
@@ -48,7 +59,11 @@
   function ensure() {
     var fresh = !Array.isArray(state.contracts);
     state.contracts = Array.isArray(state.contracts) ? state.contracts : [];
-    state.contracts.forEach(function (c) { if (c && typeof c === 'object' && (!Array.isArray(c.schedule) || c.grossValue == null || !c.contractType)) normContract(c); });
+    state.contracts.forEach(function (c) {
+      if (c && typeof c === 'object' && (!Array.isArray(c.schedule) || c.grossValue == null || !c.contractType)) normContract(c);
+      // V5.22: trạng thái gõ khác dấu ("Đã hủy", chữ tổ hợp NFD…) → đưa về đúng giá trị chuẩn để lọc / tính công nợ không bị lệch
+      if (c && c.status && CSTATUS.indexOf(c.status) < 0) { var k = fold(c.status), hit = CSTATUS.filter(function (x) { return fold(x) === k; })[0]; if (hit) c.status = hit; }
+    });
     state.receipts = Array.isArray(state.receipts) ? state.receipts : [];
     state.commissionPayouts = Array.isArray(state.commissionPayouts) ? state.commissionPayouts : [];
     // Hợp đồng/phiếu thu mẫu chỉ dùng cho bản demo; trên máy chủ chứng từ tài chính phải do người có quyền lập
@@ -122,7 +137,7 @@
       link: '', note: '', createdBy: G.me(), createdAt: new Date().toISOString()
     });
   }
-  function receiptsOf(c) { return state.receipts.filter(function (r) { return r.contractId === c.id; }); }
+  function receiptsOf(c) { return state.receipts.filter(function (r) { return r && String(r.contractId) === String(c.id); }); } // V5.22: so khớp mã dạng chuỗi (số / chuỗi từ bản nhập)
   function collected(c) { return receiptsOf(c).filter(function (r) { return r.status === 'Đã xác nhận'; }).reduce(function (s, r) { return s + num(r.amount); }, 0); }
   function pendingAmt(c) { return receiptsOf(c).filter(function (r) { return r.status === 'Chờ xác nhận'; }).reduce(function (s, r) { return s + num(r.amount); }, 0); }
   function active(c) { return c.status !== 'Đã huỷ' && c.status !== 'Nháp'; }
@@ -191,7 +206,7 @@
   G.words = words;
 
   function tag(s) {
-    var cls = { 'Đã ký': 'blue', 'Đang thực hiện': 'blue', 'Hoàn thành': 'green', 'Đã huỷ': 'red', 'Nháp': 'gold', 'Đã xác nhận': 'green', 'Chờ xác nhận': 'gold' }[s] || '';
+    var cls = { 'Đã ký': 'blue', 'Đang thực hiện': 'blue', 'Hoàn thành': 'green', 'Đã huỷ': 'red', 'Chờ xoá': 'red g522-pdel', 'Nháp': 'gold', 'Đã xác nhận': 'green', 'Chờ xác nhận': 'gold' }[s] || '';
     return '<span class="tag g32-tag ' + cls + '">' + E(s) + '</span>';
   }
   function progress(c, paid) {
@@ -266,38 +281,73 @@
     var ix = cIndex(), P = PER(), s = selOf('c');
     var kind = {}, inP = 0, carried = 0, cand = [];
     state.contracts.forEach(function (c) { var k = cPeriod(c); kind[String(c.id)] = k; if (k === 1) inP++; else if (k === 2) carried++; else if (P && s && !s.carry && P.carryable(c, s, function (x) { return Math.max(0, (Number(x.total) || 0) - ix.paid(x)); })) cand.push(c); });
-    var list = state.contracts.filter(function (c) {
-      if (!kind[String(c.id)]) return false;
-      var text = [c.code, c.quote, c.name, c.customer, c.sales, accOf(c)].join(' ').toLowerCase();
-      return (!cf.q || text.indexOf(cf.q.toLowerCase()) >= 0) && (cf.status === 'Tất cả trạng thái' || c.status === cf.status) && (cf.sales === 'Tất cả Sales' || c.sales === cf.sales) && (!G.contractV51 || !G.contractV51.match || G.contractV51.match(c));
-    });
-    // V5.19: bộ lọc nhiều điều kiện + sắp xếp (modul Hợp đồng – v519/contracts-filter.js)
+    // V5.22: lọc chuẩn hoá – tìm kiếm & trạng thái & Sales so không dấu; điều kiện NGÀY trong Bộ lọc thay cho bộ lọc năm ký;
+    // đếm HĐ khớp bộ lọc nhưng nằm ngoài kỳ đang xem để báo rõ (trước đây danh sách trống mà không biết vì sao)
     var CFx = G.contractFilter, V51 = G.contractV51 || {};
-    if (CFx && CFx.apply) list = CFx.apply(list, { paid: ix.paid, overdue: ix.overdue, account: accOf, statuses: CSTATUS, step: V51.stepOf, steps: V51.steps });
-    var filtered = !!(cf.q || cf.status !== 'Tất cả trạng thái' || cf.sales !== 'Tất cả Sales' || (CFx && CFx.state && CFx.state().conds.length) || (CFx && CFx.tab && CFx.tab() !== 'all'));
+    var fctx = { paid: ix.paid, overdue: ix.overdue, account: accOf, statuses: FSTATUS.filter(function (x) { return x !== PENDING_DEL; }), step: V51.stepOf, steps: V51.steps };
+    var q = fold(cf.q), qs = q ? q.split(' ') : [];
+    var other = function (c) {
+      if (qs.length) { var text = fold([c.code, c.quote, c.name, c.customer, c.sales, accOf(c), c.taxCode].join(' ')); if (!qs.every(function (w) { return text.indexOf(w) >= 0; })) return false; }
+      return statusMatch(c, cf.status) && (cf.sales === 'Tất cả Sales' || fold(c.sales) === fold(cf.sales)) && (!V51.match || V51.match(c));
+    };
+    var dateCond = !!(CFx && CFx.hasDateCond && CFx.hasDateCond());
+    var base = state.contracts.filter(other);
+    var list = base.filter(function (c) { return dateCond || kind[String(c.id)]; });
+    // V5.19: bộ lọc nhiều điều kiện + sắp xếp (modul Hợp đồng – v519/contracts-filter.js)
+    if (CFx && CFx.apply) list = CFx.apply(list, fctx);
+    var filtered = !!(cf.q || cf.status !== 'Tất cả trạng thái' || cf.sales !== 'Tất cả Sales' || (CFx && CFx.state && CFx.state().conds.length) || (CFx && CFx.tab && CFx.tab() !== 'all') || (V51.filterOn && V51.filterOn()));
+    var outside = 0;
+    if (filtered && !dateCond && s && s.year !== 'all') { var rest = base.filter(function (c) { return !kind[String(c.id)]; }); outside = CFx && CFx.count ? CFx.count(rest, fctx) : rest.length; }
     var t = totals(list, ix), lab = P && s ? P.label(s) : '';
     var info = P && s ? '<b class="p591-what">' + E(lab) + ' · ' + inP.toLocaleString('vi-VN') + ' hợp đồng' + (carried ? ' + ' + carried + ' HĐ trước kỳ còn nợ' : '') + '</b><small>' + (s.year === 'none' ? 'Hợp đồng chưa nhập ngày ký' : 'theo ngày ký hợp đồng') + '</small>' +
       (s.year !== 'all' && s.year !== 'none' ? '<label class="p591-carry"><input type="checkbox"' + (s.carry ? ' checked' : '') + ' onchange="g591P(\'c\',\'carry\',this.checked)"> Kèm HĐ trước kỳ còn công nợ</label>' : '') : '';
     var hint = '';
-    if (cand.length) { var cl = cand.reduce(function (a, c) { return a + Math.max(0, (Number(c.total) || 0) - ix.paid(c)); }, 0), nd = cand.filter(function (c) { return !c.signDate; }).length; hint = '<div class="p591-hint">Còn <b>' + VND(cl) + '</b> công nợ của ' + cand.length + ' HĐ trước kỳ' + (nd ? ' (gồm ' + nd + ' HĐ chưa có ngày ký)' : '') + ' – không tính trong số liệu dưới đây. <button type="button" class="ghost g32-sm" onclick="g591P(\'c\',\'carry\',true)">Xem kèm</button></div>'; }
+    if (dateCond) hint += '<div class="p591-hint g522-hint">Bộ lọc đang có điều kiện <b>ngày</b> → tìm trên <b>mọi thời gian</b> (bỏ qua ' + E(lab) + ').</div>';
+    if (outside) hint += '<div class="p591-hint g522-hint">Có thêm <b>' + outside + '</b> hợp đồng khớp bộ lọc nhưng ' + (s.year === 'none' ? 'đã có ngày ký' : 'ngoài ' + E(lab) + ' (theo ngày ký, gồm HĐ chưa có ngày ký)') + '. <button type="button" class="ghost g32-sm" onclick="g591P(\'c\',\'year\',\'all\')">Xem tất cả thời gian</button></div>';
+    if (cand.length && !dateCond) { var cl = cand.reduce(function (a, c) { return a + Math.max(0, (Number(c.total) || 0) - ix.paid(c)); }, 0), nd = cand.filter(function (c) { return !c.signDate; }).length; hint += '<div class="p591-hint">Còn <b>' + VND(cl) + '</b> công nợ của ' + cand.length + ' HĐ trước kỳ' + (nd ? ' (gồm ' + nd + ' HĐ chưa có ngày ký)' : '') + ' – không tính trong số liệu dưới đây. <button type="button" class="ghost g32-sm" onclick="g591P(\'c\',\'carry\',true)">Xem kèm</button></div>'; }
     var adjTxt = t.adj ? ' · Phát sinh <b class="' + (t.adj < 0 ? 'g32-red' : '') + '">' + (t.adj > 0 ? '+' : '') + VND(t.adj) + '</b>' : '';
     return '<div class="hrow"><div><span class="eyebrow">DOANH THU · V5.9</span><h1 class="title">Hợp đồng</h1><p class="sub">Quote đã chốt → hợp đồng → lịch thanh toán → phiếu thu. Hoa hồng tính trên tiền đã thu thật.</p></div>' +
       '<div class="tools">' + (canEdit() ? '<button class="btn" onclick="g32NewContract()">＋ Tạo hợp đồng</button>' : '') + '</div></div>' + periodBar('c', state.contracts, info) + hint +
       '<div class="cards">' + metric('Giá trị HĐ (sau VAT, gồm phát sinh)', VND(t.total), (t.adj ? 'HĐ gốc <b>' + VND(t.orig) + '</b>' + adjTxt + '<br>' : '') + list.filter(active).length + ' hợp đồng hiệu lực', '▤') + metric('Đã thu', VND(t.paid), t.pending ? VND(t.pending) + ' đang chờ xác nhận' : 'Theo phiếu thu đã xác nhận', '▧') +
       metric('Còn phải thu', VND(t.left), (t.over ? 'Thu thừa <b>' + VND(t.over) + '</b> (' + t.overN + ' HĐ) · Còn lại ròng <b>' + VND(t.net) + '</b><br>' : '') + (t.total ? Math.round(t.paid / t.total * 100) + '% đã thu' : '—'), '◔') + metric('Quá hạn thanh toán', VND(t.overdue), t.overdue ? 'Cần nhắc khách hàng' : 'Không có đợt quá hạn', '⚠') + '</div>' +
       '<div class="card">' + (CFx && CFx.tabs ? CFx.tabs() : '') + '<div class="tools"><input class="field" id="g32-cq" placeholder="Tìm mã HĐ, Quote, khách hàng…" value="' + E(cf.q) + '" oninput="g32CF(\'q\',this.value)">' +
-      '<select class="field" onchange="g32CF(\'status\',this.value)">' + optList(['Tất cả trạng thái'].concat(CSTATUS), cf.status) + '</select>' +
-      '<select class="field" onchange="g32CF(\'sales\',this.value)">' + optList(['Tất cả Sales'].concat(salesNames()), cf.sales) + '</select>' + (CFx && CFx.buttons ? CFx.buttons() : '') + '</div>' +
+      '<select class="field" onchange="g32CF(\'status\',this.value)">' + optList(['Tất cả trạng thái'].concat(FSTATUS), cf.status) + '</select>' +
+      '<select class="field" onchange="g32CF(\'sales\',this.value)">' + optList(['Tất cả Sales'].concat(contractSales()), cf.sales) + '</select>' + (CFx && CFx.buttons ? CFx.buttons() : '') +
+      (filtered ? '<button type="button" class="ghost g522-reset" onclick="g522ResetCF()" title="Bỏ mọi bộ lọc: tìm kiếm, trạng thái, Sales, điều kiện, tab, bước hồ sơ">✕ Xoá bộ lọc</button>' : '') + '</div>' +
       (CFx && CFx.panel ? CFx.panel({ year: s && s.year, label: lab, sales: salesNames(), accounts: accountNames() }) : '') +
       '<div class="tblwrap g510-hs" style="margin-top:16px"><table class="tbl g32-tbl"><thead><tr><th>Mã HĐ / Quote</th><th>Khách hàng / Dự án</th><th>Loại dự án</th><th>Sales</th><th>Account</th><th>Ngày ký</th><th class="r">Trước VAT</th><th class="r">Sau VAT</th><th class="r">Đã thu</th><th>Tiến độ thu</th><th>Trạng thái</th><th>Hồ sơ · Kế toán</th></tr></thead><tbody>' +
       (list.length ? list.map(function (c) {
         var od = ix.overdue(c), pd = ix.paid(c), tot = Number(c.total) || 0, k = kind[String(c.id)];
         var moneyNote = od ? '<div class="g32-red">Quá hạn ' + VND(od) + '</div>' : pd > tot + 1 && c.status !== 'Đã huỷ' ? '<small class="p591-over">Khách trả thừa ' + VND(pd - tot) + '</small>' : (c.status !== 'Đã huỷ' && tot - pd > 0 ? '<small class="v53-lm">Còn ' + VND(tot - pd) + '</small>' : '');
-        return '<tr class="clickable' + (k === 2 ? ' p591-carried' : '') + '" onclick="g32OpenContract(\'' + c.id + '\')"><td><b>' + E(c.code) + '</b><div class="legend">' + E(c.quote || '—') + hook('quoteMini', c) + '</div></td><td><b>' + E(c.customer) + '</b><div class="legend">' + E(c.name) + '</div></td><td data-l="Loại dự án">' + (noInvoice(c) ? '<span class="c519-inv none" title="' + (c.contractType === 'nocontract' ? 'Không ký HĐ – thanh toán cá nhân' : 'Không xuất hoá đơn') + '">Không hoá đơn</span>' : '<span class="c519-inv yes">Có hoá đơn</span>') + '</td><td>' + E(c.sales) + '</td><td data-l="Account">' + (accOf(c) ? E(accOf(c)) : '<span class="g32-muted">—</span>') + '</td><td>' + fmtDate(c.signDate) + (k === 2 ? '<span class="p591-cb" title="Ký trước kỳ đang xem, còn công nợ">trước kỳ</span>' : '') + '</td><td class="r">' + VND(c.value) + '</td><td class="r">' + VND(c.total) + hook('listMoney', c) + '</td><td class="r">' + VND(pd) + moneyNote + '</td><td class="g32-progcell">' + progress(c, pd) + '</td><td>' + tag(c.status) + '</td><td>' + hook('listBadge', c) + '</td></tr>';
+        return '<tr class="clickable' + (k === 2 ? ' p591-carried' : '') + (c.pendingDelete === true ? ' g522-pdelrow' : '') + '" onclick="g32OpenContract(\'' + c.id + '\')"><td><b>' + E(c.code) + '</b><div class="legend">' + E(c.quote || '—') + hook('quoteMini', c) + '</div></td><td><b>' + E(c.customer) + '</b><div class="legend">' + E(c.name) + '</div></td><td data-l="Loại dự án">' + (noInvoice(c) ? '<span class="c519-inv none" title="' + (c.contractType === 'nocontract' ? 'Không ký HĐ – thanh toán cá nhân' : 'Không xuất hoá đơn') + '">Không hoá đơn</span>' : '<span class="c519-inv yes">Có hoá đơn</span>') + '</td><td>' + E(c.sales) + '</td><td data-l="Account">' + (accOf(c) ? E(accOf(c)) : '<span class="g32-muted">—</span>') + '</td><td>' + fmtDate(c.signDate) + (k === 2 ? '<span class="p591-cb" title="Ký trước kỳ đang xem, còn công nợ">trước kỳ</span>' : '') + '</td><td class="r">' + VND(c.value) + '</td><td class="r">' + VND(c.total) + hook('listMoney', c) + '</td><td class="r">' + VND(pd) + moneyNote + '</td><td class="g32-progcell">' + progress(c, pd) + '</td><td>' + tag(statusLabel(c)) + '</td><td>' + hook('listBadge', c) + '</td></tr>';
       }).join('') : '<tr><td colspan="12" class="g32-empty">' + (filtered ? 'Không có hợp đồng nào khớp bộ lọc hiện tại.' : 'Chưa có hợp đồng. Mở một cơ hội đã <b>Chốt</b> và bấm “Tạo hợp đồng”, hoặc dùng nút ＋ Tạo hợp đồng.') + '</td></tr>') +
       '</tbody></table></div><p class="legend" style="margin-top:10px">' + list.length + ' hợp đồng' + (lab ? ' · ' + E(lab) : '') + ' · Nhấp một dòng để xem lịch thanh toán, phiếu thu và hoa hồng</p></div>';
   }
-  window.g32CF = function (k, v) { cf[k] = v; render(); if (k === 'q') { var i = document.getElementById('g32-cq'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } } };
+  // V5.22: tên Sales trong ô lọc = tài khoản Sales + tên đang có trên hợp đồng (HĐ nhập từ Lark / nhân sự đã nghỉ vẫn lọc được)
+  function contractSales() {
+    var seen = {}, out = [];
+    salesNames().concat((state.contracts || []).map(function (c) { return c && c.sales; })).forEach(function (n) { n = String(n || '').trim(); var k = fold(n); if (n && !seen[k]) { seen[k] = 1; out.push(n); } });
+    return out;
+  }
+  var cfTimer = 0;
+  window.g32CF = function (k, v) {
+    cf[k] = v;
+    if (k !== 'q') { render(); return; }
+    // V5.22: gõ tìm kiếm không vẽ lại cả trang mỗi phím (tránh nhảy / mất chữ khi gõ tiếng Việt) – vẽ sau khi dừng gõ
+    clearTimeout(cfTimer);
+    cfTimer = setTimeout(function () {
+      var i0 = document.getElementById('g32-cq'), a = i0 && document.activeElement === i0, p0 = a ? i0.selectionStart : null, p1 = a ? i0.selectionEnd : null;
+      if (i0 && i0.value !== cf.q) return; // vẫn đang gõ
+      render();
+      var i = document.getElementById('g32-cq'); if (i && a) { i.focus(); try { i.setSelectionRange(p0 == null ? i.value.length : p0, p1 == null ? i.value.length : p1); } catch (e) {} }
+    }, 350);
+  };
+  window.g522ResetCF = function () {
+    cf = { q: '', status: 'Tất cả trạng thái', sales: 'Tất cả Sales' };
+    var CFx = G.contractFilter, V51 = G.contractV51 || {};
+    if (CFx && CFx.reset) CFx.reset(); if (V51.clearFilter) V51.clearFilter();
+    render(); notice('Đã xoá bộ lọc hợp đồng');
+  };
 
   window.g32NewContract = function (dealId) {
     ensure();
@@ -361,10 +411,10 @@
     if (!mkts.length) mkts = mktNames().filter(function (n) { return n !== 'Phòng Marketing'; });
     return '<div class="drawerbg g32-drawerbg" onclick="if(event.target===this)closeDrawer()"><aside class="drawer g32-drawer g46-drawer">' +
       '<div class="between"><div><span class="eyebrow">' + E(noc ? 'DỰ ÁN KHÔNG KÝ HỢP ĐỒNG' : (c.quote || 'HỢP ĐỒNG')) + '</span><h2 style="margin:4px 0">' + E(c.code) + ' · ' + E(c.customer || 'Chưa có khách hàng') + '</h2><div class="sub">' + E(c.name) + '</div></div><div class="g32-actions">' + tag(statusLabel(c)) + '<button class="ghost" onclick="g32PrintContract(\'' + c.id + '\')">🖨 In</button><button class="ghost" onclick="closeDrawer()">✕</button></div></div>' +
-      '<div class="g32-kpis"><div><span>' + (noc ? 'Tổng phải thu' : 'Giá trị sau VAT') + '</span><b id="g46k_total">' + VND(c.total) + '</b></div><div><span>Đã thu</span><b class="g32-green">' + VND(paid) + '</b></div><div><span>Còn phải thu</span><b id="g46k_left">' + VND(Math.max(0, c.total - paid)) + '</b></div><div><span>Doanh số tính HH</span><b id="g46k_base">' + VND(Math.max(0, c.value - c.refund)) + '</b></div></div>' + hook('flow', c) +
+      '<div class="g32-kpis"><div><span>' + (noc ? 'Tổng phải thu' : 'Giá trị sau VAT') + '</span><b id="g46k_total">' + VND(c.total) + '</b></div><div><span>Đã thu</span><b class="g32-green">' + VND(paid) + '</b></div><div><span>Còn phải thu</span><b id="g46k_left">' + VND(isCancelled(c) ? 0 : Math.max(0, c.total - paid)) + '</b>' + (isCancelled(c) ? '<small class="g32-muted">' + (c.pendingDelete ? 'Chờ xoá' : 'Đã huỷ') + ' – không còn công nợ</small>' : '') + '</div><div><span>Doanh số tính HH</span><b id="g46k_base">' + VND(Math.max(0, c.value - c.refund)) + '</b></div></div>' + hook('flow', c) +
       '<h3 class="g32-h3">Thông tin ' + (noc ? 'thoả thuận' : 'hợp đồng') + '</h3><div class="g32-grid3">' +
       f('Hình thức', '<select class="field" id="g32c_ctype"' + dis + ' onchange="g46Type(\'' + c.id + '\',this.value)">' + Object.keys(CTYPES).map(function (k) { return '<option value="' + k + '"' + (c.contractType === k ? ' selected' : '') + '>' + CTYPES[k] + '</option>'; }).join('') + '</select>') +
-      f('Mã ' + (noc ? 'thoả thuận' : 'hợp đồng'), inp('code', c.code)) + f('Trạng thái', '<select class="field" id="g32c_status"' + dis + '>' + CSTATUS.map(function (s) { return '<option value="' + E(s) + '"' + (c.status === s ? ' selected' : '') + '>' + E(noc && s === 'Đã ký' ? 'Đã chốt (không HĐ)' : s) + '</option>'; }).join('') + '</select>') +
+      f('Mã ' + (noc ? 'thoả thuận' : 'hợp đồng'), inp('code', c.code)) + f('Trạng thái', '<select class="field" id="g32c_status"' + dis + '>' + CSTATUS.map(function (s) { return '<option value="' + E(s) + '"' + (c.status === s ? ' selected' : '') + '>' + E(noc && s === 'Đã ký' ? 'Đã chốt (không HĐ)' : s === 'Đã huỷ' && c.pendingDelete ? 'Chờ xoá (đã huỷ)' : s) + '</option>'; }).join('') + '</select>') +
       f('Cơ hội / Quote', '<select class="field" id="g32c_deal"' + dis + '><option value="">— Không gắn —</option>' + state.deals.map(function (d) { return '<option value="' + d.id + '"' + (+d.id === +c.dealId ? ' selected' : '') + '>' + E((d.quote ? d.quote + ' · ' : '') + d.name) + '</option>'; }).join('') + '</select>') +
       f(noc ? 'Khách hàng / người thanh toán' : 'Khách hàng (bên A)', inp('customer', c.customer)) + f('Tên dự án / nội dung', inp('name', c.name)) +
       f('Sales phụ trách', '<select class="field" id="g32c_sales"' + dis + '>' + optList(salesNames().concat(salesNames().indexOf(c.sales) < 0 && c.sales ? [c.sales] : []), c.sales) + '</select>') +
@@ -399,12 +449,21 @@
       (deal ? '<p class="legend" style="margin-top:12px">Gắn với cơ hội <a href="#" onclick="event.preventDefault();openItem(\'deal\',' + deal.id + ')">' + E(deal.name) + '</a> · trạng thái ' + E(deal.status) + '</p>' : '') +
       f('Ghi chú', '<textarea class="field" id="g32c_note" rows="2"' + dis + '>' + E(c.note) + '</textarea>', 'g46-note') +
       '<div class="g32-sticky"><span class="legend">Tạo bởi ' + E(c.createdBy || '—') + (c.updatedBy ? ' · sửa lần cuối ' + E(c.updatedBy) : '') + '</span><div class="g32-actions">' +
+      (canDelete() && !c.pendingDelete ? '<button class="ghost" onclick="g522PendDel(\'' + c.id + '\')" title="Huỷ hợp đồng và đánh dấu chờ xoá: công nợ về 0, phiếu chờ xác nhận bị huỷ">Chuyển chờ xoá</button>' : '') +
+      (canDelete() && c.pendingDelete ? '<button class="ghost" onclick="g522Restore(\'' + c.id + '\')">↺ Khôi phục</button>' : '') +
       (canDelete() ? '<button class="ghost danger" onclick="g32DelContract(\'' + c.id + '\')">Xoá</button>' : '') +
       (ed ? '<button class="btn" onclick="g32SaveContract(\'' + c.id + '\')">Lưu ' + (noc ? 'thoả thuận' : 'hợp đồng') + '</button>' : '') + '</div></div>' +
       '</aside></div>';
   }
-  function statusLabel(c) { return c.contractType === 'nocontract' && c.status === 'Đã ký' ? 'Đã chốt' : c.status; }
-  window.g32Money = function (el) { var v = num(el.value); el.value = v ? v.toLocaleString('vi-VN') : ''; };
+  function statusLabel(c) { return c.pendingDelete === true ? PENDING_DEL : c.contractType === 'nocontract' && c.status === 'Đã ký' ? 'Đã chốt' : c.status; }
+  window.g32Money = function (el) {
+    var raw = el.value, v = num(raw), out = v ? v.toLocaleString('vi-VN') : '';
+    if (out === raw) return;
+    // V5.22: giữ con trỏ đúng chỗ khi sửa số ở giữa (trước đây nhảy về cuối sau mỗi phím)
+    var at = null; try { at = el === document.activeElement ? el.selectionStart : null; } catch (e) {}
+    el.value = out;
+    var IG = G.inputGuard; if (at != null && IG) { var p = IG.caretAfterFormat(raw, at, out); try { el.setSelectionRange(p, p); } catch (e) {} }
+  };
   function byId(id) { return state.contracts.find(function (x) { return String(x.id) === String(id); }); }
   function gv(k) { var e = document.getElementById('g32c_' + k); return e ? e.value : undefined; }
   // tính lại ngay khi đang gõ (không cần lưu)
@@ -412,7 +471,7 @@
     var c = byId(id); if (!c) return;
     var t = recalc({ grossValue: num(gv('gross')), discount: num(gv('discount')), refund: num(gv('refund')), vatRate: liveVat(c), vatManual: liveManual(c), acceptanceTotal: c.acceptanceTotal, acceptance: c.acceptance });
     var set = function (k, v) { var e = document.getElementById(k); if (e) { if ('value' in e && e.tagName === 'INPUT') e.value = v; else e.textContent = v; } };
-    set('g46_value', VND(t.value)); set('g46_total', VND(t.total) + ' · VAT ' + VND(t.vatAmount)); set('g46k_total', VND(t.total)); set('g46k_left', VND(Math.max(0, t.total - collected(c)))); set('g46k_base', VND(Math.max(0, t.value - t.refund)));
+    set('g46_value', VND(t.value)); set('g46_total', VND(t.total) + ' · VAT ' + VND(t.vatAmount)); set('g46k_total', VND(t.total)); set('g46k_left', VND(isCancelled(c) ? 0 : Math.max(0, t.total - collected(c)))); set('g46k_base', VND(Math.max(0, t.value - t.refund)));
     c.schedule.forEach(function (s, i) { var p = document.getElementById('g32s_pct_' + i), a = document.getElementById('g32s_amt_' + i); if (p && a) { var amt = Math.round(t.total * (Number(p.value) || 0) / 100); a.value = amt ? amt.toLocaleString('vi-VN') : ''; } });
     c._liveTotal = t.total;
   };
@@ -462,6 +521,7 @@
       var l = document.getElementById('g32s_label_' + i), p = document.getElementById('g32s_pct_' + i), du = document.getElementById('g32s_due_' + i), co = document.getElementById('g32s_cond_' + i);
       if (l) s.label = l.value.trim(); if (p) s.percent = Math.max(0, Math.min(100, Number(p.value) || 0)); if (du) s.due = du.value; if (co) s.condition = co.value.trim();
     });
+    if (c.pendingDelete && !isCancelled(c)) { delete c.pendingDelete; delete c.statusBeforeDelete; delete c.pendingDeleteBy; delete c.pendingDeleteAt; } // V5.22: đổi trạng thái khác = bỏ chờ xoá
     recalc(c); c.updatedBy = G.me(); c.updatedAt = new Date().toISOString();
   }
   window.g32SaveContract = function (id) {
@@ -487,15 +547,37 @@
     setTimeout(function () { var el = document.getElementById('g32s_label_' + (c.schedule.length - 1)); if (el) { el.focus(); el.select(); } }, 30);
   };
   window.g32DelStage = function (id, i) { var c = byId(id); if (!c) return; readContract(c); c.schedule.splice(i, 1); save(); render(); notice('Đã xoá 1 đợt thanh toán'); };
+  // V5.22: Chờ xoá = huỷ hợp đồng (công nợ về 0; máy chủ huỷ phiếu chờ xác nhận, đóng việc nhắc thu) + đánh dấu để xoá hẳn / khôi phục
+  window.g522PendDel = function (id) {
+    var c = byId(id); if (!c || !canDelete()) return;
+    G.ask('Chuyển ' + c.code + ' sang "Chờ xoá"?\nHợp đồng được coi như đã huỷ: công nợ về 0, các phiếu thu CHỜ XÁC NHẬN bị huỷ, việc nhắc thu tiền tự đóng. Phiếu đã xác nhận giữ nguyên.', { title: 'Chuyển chờ xoá', ok: 'Chuyển chờ xoá', danger: true, input: '', placeholder: 'Lý do (vd: lập trùng, khách huỷ…)' }).then(function (why) {
+      if (why === null) return;
+      if (!isCancelled(c)) c.statusBeforeDelete = c.status;
+      c.status = 'Đã huỷ'; c.pendingDelete = true; c.pendingDeleteBy = G.me(); c.pendingDeleteAt = new Date().toISOString();
+      c.note = (c.note ? c.note + '\n' : '') + 'Chờ xoá (' + G.me() + ')' + (String(why).trim() ? ': ' + String(why).trim().slice(0, 300) : '');
+      c.updatedBy = G.me(); c.updatedAt = new Date().toISOString();
+      save(); render(); notice('Đã chuyển ' + c.code + ' sang Chờ xoá – công nợ về 0');
+    });
+  };
+  window.g522Restore = function (id) {
+    var c = byId(id); if (!c || !canDelete()) return;
+    c.status = c.statusBeforeDelete && c.statusBeforeDelete !== 'Đã huỷ' ? c.statusBeforeDelete : 'Nháp';
+    delete c.pendingDelete; delete c.statusBeforeDelete; delete c.pendingDeleteBy; delete c.pendingDeleteAt;
+    c.updatedBy = G.me(); c.updatedAt = new Date().toISOString();
+    save(); render(); notice('Đã khôi phục ' + c.code + ' về "' + c.status + '". Phiếu thu đã huỷ theo hợp đồng cần lập lại nếu còn thu.');
+  };
   window.g32DelContract = function (id) {
-    var c = state.contracts.find(function (x) { return x.id === id; }); if (!c) return;
+    var c = state.contracts.find(function (x) { return String(x.id) === String(id); }); if (!c) return;
     // V5.11: HĐ có phiếu thu đã xác nhận / đã huỷ → không xoá (chuyển "Đã huỷ"); phiếu chờ xác nhận chỉ xoá khi người dùng đồng ý rõ ràng
     var rs = receiptsOf(c), locked = rs.filter(function (r) { return r.status !== 'Chờ xác nhận'; });
-    if (locked.length) { notice('Không xoá được ' + c.code + ': có ' + locked.length + ' phiếu thu ' + locked.map(function (r) { return r.code + ' (' + r.status + ')'; }).slice(0, 3).join(', ') + '. Hãy chuyển hợp đồng sang "Đã huỷ".'); return; }
+    if (!canDelete()) { notice('Vai trò hiện tại không được xoá hợp đồng'); return; }
+    locked = locked.filter(function (r) { return r.status !== 'Đã huỷ' || !r.autoCancelledByContract; }); // V5.22: phiếu do hệ thống huỷ theo HĐ không chặn xoá
+    if (locked.length) { notice('Không xoá được ' + c.code + ': có ' + locked.length + ' phiếu thu ' + locked.map(function (r) { return r.code + ' (' + r.status + ')'; }).slice(0, 3).join(', ') + '. Hãy chuyển hợp đồng sang "Chờ xoá" / "Đã huỷ" (công nợ về 0).'); return; }
+    rs = rs.filter(function (r) { return r.status === 'Chờ xác nhận'; });
     var n = rs.length;
     G.ask(n ? c.code + ' có ' + n + ' phiếu thu CHỜ XÁC NHẬN (' + rs.map(function (r) { return r.code; }).slice(0, 5).join(', ') + '). Xoá hợp đồng sẽ xoá cả các phiếu này – chỉ làm khi hợp đồng lập nhầm.' : 'Xoá hợp đồng ' + c.code + '?', { title: 'Xoá hợp đồng', ok: n ? 'Xoá HĐ và ' + n + ' phiếu' : 'Xoá', danger: true }).then(function (yes) { if (!yes) return;
-    state.receipts = state.receipts.filter(function (r) { return r.contractId !== id; });
-    state.contracts = state.contracts.filter(function (x) { return x.id !== id; });
+    state.receipts = state.receipts.filter(function (r) { return String(r.contractId) !== String(id) || r.status !== 'Chờ xác nhận'; }); // phiếu đã huỷ theo HĐ giữ lại làm lịch sử
+    state.contracts = state.contracts.filter(function (x) { return String(x.id) !== String(id); });
     drawer = null; save(); render(); notice('Đã xoá ' + c.code); });
   };
 

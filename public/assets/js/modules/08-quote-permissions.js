@@ -36,7 +36,8 @@ state.v26.groups ||= ['Ảnh','Phim'];
 state.v26.draft ||= [];
 let showing='new';
 function currentDept(){const roles={sales:'sales',sales_director:'sales',mkt_staff:'marketing',mkt_lead:'marketing',account_lead:'account',account_staff:'account',production:'production',production_lead:'production'};return roles[state.v2Role]||((String(state.v2Role).endsWith('_lead')||String(state.v2Role).endsWith('_staff'))?String(state.v2Role).replace(/_(lead|staff)$/,''):null)}
-function allowed(){if(state.v2Role==='admin'||state.v2Role==='bod')return true;const d=currentDept();return !!(d&&state.v24?.permissions?.[d]?.aiQuotes===true)}
+function allowed(){if(state.v2Role==='admin'||state.v2Role==='bod'||state.v2Role==='project_admin')return true; // V5.22: Admin hồ sơ (làm hợp đồng) sửa báo giá, gắn link báo giá
+const d=currentDept();return !!(d&&state.v24?.permissions?.[d]?.aiQuotes===true)}
 window.v27Allowed=allowed; // V4.8
 function manageAllowed(){return state.v2Role==='admin'}
 function services(){return [...RATE27,...(v().ratesExtra||[]).map(x=>({code:x.code,group:x.group,name:x.name,unit:x.unit||'Gói',price:x.price??null,vat:x.vat||'KCT',desc:x.description||x.keywords||''}))]}

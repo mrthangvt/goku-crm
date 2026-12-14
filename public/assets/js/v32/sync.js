@@ -186,7 +186,7 @@
 
   function editing() {
     var a = document.activeElement;
-    return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'globalSearch';
+    return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable) && a.id !== 'globalSearch';
   }
   function safeRender() {
     if (editing() || document.querySelector('.modalbg, .v23-modalbg, [class*="modal"][style*="flex"]')) { pendingRender = true; return; }
@@ -313,7 +313,12 @@
     setTimeout(function () { notice('Hệ thống chưa được Admin khởi tạo dữ liệu. Thay đổi của anh/chị chưa được lưu.'); }, 1200);
   }
   setTimeout(push, 300);
-  setInterval(function () { if (!document.hidden) pull(); }, 10000); // V4.6.2: tab ẩn không hỏi máy chủ mỗi 10 giây
+  var idleTick = 0;
+  setInterval(function () {
+    if (document.hidden) return; // V4.6.2: tab ẩn không hỏi máy chủ mỗi 10 giây
+    if (G.appIdle && G.appIdle() && (++idleTick % 3)) return; // V5.22: cửa sổ đang ở sau ứng dụng khác → 30 giây/lần (quay lại cửa sổ → tải ngay)
+    idleTick = 0; pull();
+  }, 10000);
   G.safeRender = safeRender; // V4.6.2: cho các phân hệ cập nhật nền dùng – không xoá chữ đang gõ dở
   window.addEventListener('focus', function () { pull(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });

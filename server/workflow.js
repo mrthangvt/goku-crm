@@ -170,6 +170,25 @@ function syncAccTasks(c, tasks) {
   return changed;
 }
 
+/** V5.22: HĐ huỷ / xoá → huỷ phiếu chờ xác nhận + đóng việc nhắc thu / hồ sơ còn mở (công nợ của HĐ về 0) */
+function cancelContractDebt(ids, tasks, get, persist, changedTasks) {
+  const receipts = list(get('receipts')); let rch = false; const rids = new Set();
+  const out = receipts.map(r => {
+    if (!r || !ids.has(sid(r.contractId))) return r;
+    rids.add(sid(r));
+    if (r.status !== 'Chờ xác nhận') return r;
+    rch = true;
+    return { ...r, status: 'Đã huỷ', autoCancelledByContract: true, cancelledAt: now(), cancelledBy: 'Hệ thống (hợp đồng đã huỷ / xoá)', cancelReason: 'Hợp đồng đã huỷ / xoá – công nợ về 0' };
+  });
+  if (rch) persist('receipts', out);
+  for (const t of tasks) {
+    if (!t || t.done) continue;
+    const k = String(t.autoKey || '');
+    const own = (t.refType === 'contract' && ids.has(sid(t.refId))) || (t.refType === 'receipt' && rids.has(sid(t.refId))) || [...ids].some(id => k.startsWith(`contract-stage-${id}-`));
+    if (own) { t.done = true; t.completedAt = now(); t.completedBy = 'Hệ thống (hợp đồng đã huỷ / xoá)'; changedTasks(); }
+  }
+}
+
 /**
  * snapshots: Map<key, old value> only for touched keys; current is already written.
  * get(key) and persist(key,value) execute within the caller's SQLite transaction.
@@ -209,7 +228,9 @@ export function reconcileServerWorkflow(snapshots, get, persist) {
     for(const d of dealsArr) {
       const previous=old.get(sid(d));
       // V3.7: ghi ngày chốt để báo cáo doanh số theo kỳ
-      if(['Chốt','Hoàn thành'].includes(d.status)&&!d.closedAt){d.closedAt=now();keyChanges.add('deals');}
+      // V5.22: giao diện bắt buộc chọn Ngày chốt; nếu vẫn thiếu (nhập dữ liệu, bản cũ) → ghi tạm ngày hiện tại + cờ closedAtAuto để người dùng xác nhận lại
+      if(['Chốt','Hoàn thành'].includes(d.status)&&!d.closedAt){d.closedAt=now();d.closedAtAuto=true;keyChanges.add('deals');}
+      else if(d.closedAtAuto&&previous&&previous.closedAt&&d.closedAt!==previous.closedAt&&d.closedAtAuto===previous.closedAtAuto){delete d.closedAtAuto;keyChanges.add('deals');}
       if(d.status==='Chốt'&&(!previous||previous.status!=='Chốt')) {
         const before=contracts.length,c=draftContract(d,contracts),pBefore=projects.length,p=projectFromDeal(d,c,projects);
         if(contracts.length!==before)keyChanges.add('contracts');
@@ -229,6 +250,13 @@ export function reconcileServerWorkflow(snapshots, get, persist) {
         if(addTask(tasks,{autoKey:`contract-signed-${c.id}`,text:`Nhận bàn giao hồ sơ triển khai: ${c.name}`,ownerRole:'account_lead',listId:'account',refType:'contract',refId:c.id,projectId:p?.id||'',dayOffset:1}))changedTasks();
       }
     }
+    // V5.22: hợp đồng chuyển "Đã huỷ" (kể cả "Chờ xoá") hoặc bị xoá → công nợ của dự án về 0:
+    // huỷ các phiếu thu CHỜ XÁC NHẬN của HĐ (phiếu đã xác nhận giữ nguyên) và đóng mọi việc tự động còn mở của HĐ / phiếu đó.
+    const gone=new Set();
+    for(const c of contracts){const was=old.get(sid(c));if(c.status==='Đã huỷ'&&was&&was.status!=='Đã huỷ')gone.add(sid(c));}
+    const alive=new Set(contracts.map(sid));
+    for(const id of old.keys())if(!alive.has(id))gone.add(id);
+    if(gone.size)cancelContractDebt(gone,tasks,get,persist,changedTasks);
   }
   // V5.1: hợp đồng mới chưa có % hoa hồng → lấy theo chính sách; giá trị theo phát sinh nghiệm thu; việc theo bước Kế toán
   if(snapshots.has('contracts')||keyChanges.has('contracts')) {

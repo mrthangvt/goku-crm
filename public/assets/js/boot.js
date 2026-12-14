@@ -3,7 +3,7 @@
    - Không có máy chủ (mở file HTML / link demo): chạy chế độ ngoại tuyến, dữ liệu lưu trong trình duyệt. */
 (function () {
   'use strict';
-  var VERSION = '5.21.0';
+  var VERSION = '5.22.0';
   var KEY = 'goku-crm-v15';
   // Các khoá chỉ thuộc về từng người dùng (không đồng bộ lên máy chủ)
   var PER_USER = ['v2Role', 'demoRole', 'demoUser', 'v2Positions', 'v2FilterOrders', 'v23CalendarPrefs', 'v22ReportView', 'v23Mail', 'v29Assistant', 'v28', 'v34BriefReview', 'v34KnowledgeEdit', 'v22Dashboard']; // V3.7.1: bộ lọc bảng chỉ số là của từng người

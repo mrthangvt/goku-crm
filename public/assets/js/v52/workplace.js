@@ -609,7 +609,11 @@
 
   // ---------------------------------------------------------------- nối vào ứng dụng
   // #workplace/req/<id> (thông báo, việc cần làm) → mở trang + đơn
-  function openDeep(id) { V.tab = 'forms'; V.pendingOpen = Number(id) || 0; }
+  function openDeep(id) {
+    V.tab = 'forms'; V.pendingOpen = Number(id) || 0;
+    // V5.22: bỏ "/req/<id>" khỏi địa chỉ sau khi mở – trước đây mỗi lần tải lại / ứng dụng PWA tự cập nhật lại bật lại đúng đơn đó (đơn đã ghi nhận hiện mãi)
+    try { if (/^#workplace\/req\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#workplace'); } catch (e) {}
+  }
   var baseGoto = goto;
   goto = function (p) {
     var m = /^workplace\/req\/(\d+)$/.exec(String(p || ''));
@@ -627,7 +631,15 @@
   var baseOpenTask = window.v35OpenTask;
   if (baseOpenTask) window.v35OpenTask = function (id) { var t = taskOf(id); if (t && t.source === 'workplace' && t.refId) { G.workplaceOpen(t.refId); return; } return baseOpenTask.apply(this, arguments); };
   var baseDone = window.v35Done;
-  if (baseDone) window.v35Done = function (id) { var t = taskOf(id); if (t && t.source === 'workplace' && !t.done) { toast('Việc duyệt đơn tự hoàn thành khi anh/chị duyệt hoặc từ chối đơn.'); G.workplaceOpen(t.refId); return; } return baseDone.apply(this, arguments); };
+  if (baseDone) window.v35Done = function (id) {
+    var t = taskOf(id), self = this, args = arguments;
+    if (!(t && t.source === 'workplace' && !t.done)) return baseDone.apply(self, args);
+    // V5.22: đơn đã được người khác duyệt / ghi nhận / huỷ → cho đóng việc luôn (trước đây bấm xong lại mở đơn, không bao giờ đóng được)
+    api('/api/workplace/requests/' + encodeURIComponent(t.refId)).then(function (d) {
+      if (d && d.request && d.request.status !== 'pending') { baseDone.apply(self, args); toast('Đơn đã ' + (d.request.statusLabel || 'được xử lý').toLowerCase() + ' – đã đóng việc duyệt.'); return; }
+      toast('Việc duyệt đơn tự hoàn thành khi anh/chị duyệt hoặc từ chối đơn.'); G.workplaceOpen(t.refId);
+    }).catch(function () { baseDone.apply(self, args); }); // đơn không còn / không xem được → đóng việc
+  };
 
   G.afterRender = G.afterRender || [];
   G.afterRender.push(function () {
