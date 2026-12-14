@@ -42,7 +42,7 @@ export const PREVIEW_ROLES = [...IMPORT_ROLES, 'accountant'];
 const vnDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const sha = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
 // Trường do luồng tự động / chuẩn hoá của lõi bổ sung sau khi nhập (không coi là "người dùng đã sửa")
-const BENIGN = new Set(['projectId', 'notes', 'history', 'closedAt', 'acceptanceAdjust', 'priceAfterAcceptance', 'commissionRateSource', 'brands', 'brief', 'quotationDoc', 'service', 'year']);
+const BENIGN = new Set(['projectId', 'notes', 'history', 'closedAt', 'closedAtAuto', 'acceptanceAdjust', 'priceAfterAcceptance', 'commissionRateSource', 'brands', 'brief', 'quotationDoc', 'service', 'year']);
 const fp = r => sha(JSON.stringify(Object.keys(r || {}).filter(k => !BENIGN.has(k)).sort().map(k => [k, r[k]])));
 const users = () => db.prepare('SELECT id, name, username, role FROM users WHERE active=1').all();
 const ITEMS_MARKER = JSON.stringify({ __storage: 'kv_items', note: 'V4.7: dữ liệu khoá này lưu theo từng bản ghi trong bảng kv_items' });

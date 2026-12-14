@@ -101,7 +101,7 @@ if (userCount() === 0 && process.env.NODE_ENV !== 'test' && !process.env.SKIP_LE
 }
 const deptFor = role => role.startsWith('mkt_') ? 'marketing' : role.startsWith('account_') ? 'account' : role.startsWith('production') ? 'production' : ['sales','sales_lead','sales_director'].includes(role) ? 'sales' : null;
 function canUseAI(user) {
-  if (user.role === 'admin' || user.role === 'bod') return true; // V5.1: Ban giám đốc dùng được AI Báo giá (không cấu hình)
+  if (user.role === 'admin' || user.role === 'bod' || user.role === 'project_admin') return true; // V5.1: Ban giám đốc dùng được AI Báo giá (không cấu hình) · V5.22: + Admin hồ sơ (làm hợp đồng)
   const dept = deptFor(user.role);
   if (!dept) return false;
   const admin = getKey('v24');

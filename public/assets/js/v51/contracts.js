@@ -97,6 +97,8 @@
     if (link) chips.push('<a class="v51c-chip pri" href="' + E(link) + '" target="_blank" rel="noopener noreferrer">📄 Mở link báo giá của Sales ↗</a>');
     if (items.length) chips.push('<button type="button" class="v51c-chip" onclick="v51cQuote(this)"' + dataId(c) + '>▤ Xem báo giá AI (' + items.length + ' dòng)</button>');
     if (d) chips.push('<button type="button" class="v51c-chip" onclick="v51cDeal(this)" data-deal="' + E(d.id) + '">↗ Mở Cơ hội ' + E(d.quote || '') + '</button>');
+    // V5.22: Admin hồ sơ (làm hợp đồng) sửa / gắn link báo giá khác ngay trong hợp đồng (ghi vào Cơ hội nếu có, để mọi nơi dùng chung 1 link)
+    if (isPrep()) chips.push('<button type="button" class="v51c-chip" onclick="v51cQuoteLink(this)"' + dataId(c) + '>✎ ' + (link ? 'Sửa / đổi link báo giá' : 'Gắn link báo giá') + '</button>');
     return '<div class="v51c-quote"><div><span class="v51c-eyebrow">BÁO GIÁ CỦA SALES</span><b>' + E(d ? (d.quote ? d.quote + ' · ' : '') + (d.name || '') : (c.quote || 'Hợp đồng không gắn cơ hội')) + '</b>' +
       (d ? '<small>Sales ' + E(d.sales || c.sales || '') + ' · giá trị báo giá ' + VND(d.price) + (Number(d.acceptanceAdjust) ? ' · sau phát sinh ' + VND(d.priceAfterAcceptance) : '') + '</small>' : '') + '</div>' +
       '<div class="v51c-chips">' + (chips.join('') || '<span class="v51c-muted">Sales chưa gắn link báo giá vào Cơ hội.</span>') + '</div></div>';
@@ -155,6 +157,20 @@
       '<div class="v51c-grid2">' + docsBox(c) + filesBox(c) + '</div>' + logBox(c) + '</section>';
   }
 
+  window.v51cQuoteLink = function (el) {
+    var c = byId(el.getAttribute('data-id')); if (!c || !isPrep()) return;
+    var d = dealOf(c), cur = quoteLink(c);
+    G.ask('Dán link báo giá (Google Drive / Sheets / PDF…). ' + (d ? 'Link được lưu vào Cơ hội ' + (d.quote || d.name || '') + ' và hợp đồng.' : 'Hợp đồng chưa gắn Cơ hội – link lưu trên hợp đồng.') + ' Để trống để gỡ link.', { title: 'Link báo giá', ok: 'Lưu link', input: cur, placeholder: 'https://…' }).then(function (v) {
+      if (v === null) return;
+      v = String(v || '').trim();
+      if (v && !safeUrl(v)) { notice('Link không hợp lệ – cần bắt đầu bằng http:// hoặc https://'); return; }
+      var who = (G.user && G.user.name) || 'Admin', at = new Date().toLocaleString('vi-VN');
+      if (d) { d.quotationDoc = v; if (v) d.quoteIssued = true; d.quoteUpdatedBy = who; d.history = d.history || []; d.history.push({ at: at, text: (v ? 'Admin hồ sơ đổi link báo giá: ' + v : 'Admin hồ sơ gỡ link báo giá') + ' (' + who + ')' }); }
+      c.quoteDoc = v; c.updatedBy = who; c.updatedAt = new Date().toISOString();
+      try { save(); } catch (e) {} try { render(); } catch (e) {}
+      notice(v ? 'Đã lưu link báo giá' : 'Đã gỡ link báo giá');
+    });
+  };
   window.v51cDeal = function (el) { var id = el.getAttribute('data-deal'); var d = (state.deals || []).find(function (x) { return String(x.id) === String(id); }); if (!d) return; page = 'deals'; drawer = { type: 'deal', id: d.id }; render(); };
   window.v51cQuote = function (el) {
     var c = byId(el.getAttribute('data-id')); if (!c) return;
@@ -464,6 +480,7 @@
 
   G.contractV51 = {
     flow: flow, acceptance: acceptance, commission: commission, listBadge: listBadge, listMoney: listMoney, valueSummary: function (c) { return valueSummary(c, list(c.acceptance)); }, quoteMini: quoteMini, match: match,
+    filterOn: function () { return !!filter.step; }, clearFilter: function () { filter.step = ''; }, // V5.22
     hideCommission: function () { return COM_HIDDEN.indexOf(role()) >= 0; }, stepOf: stepOf,
     steps: STEPS.map(function (s) { return [s.id, s.label]; }) // V5.19: bộ lọc nhiều điều kiện
   };

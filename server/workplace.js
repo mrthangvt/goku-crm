@@ -529,7 +529,28 @@ function addHoliday(o, user) {
   return h;
 }
 function notify(ids, payload) { try { notifyUsers(ids, 'workplace', payload, peek); } catch (e) { console.error('[workplace notify]', e.message); } }
-const afterChange = (r, by) => { syncTask(r, by); syncCalendar(r); };
+const afterChange = (r, by) => { syncTask(r, by); syncCalendar(r); if (r.status !== 'pending') clearApproverNotices(r); };
+/** V5.22: đơn đã duyệt / từ chối / huỷ → thông báo "Đơn chờ anh/chị duyệt" của MỌI người duyệt (kể cả Admin, BOD không được giao)
+ *  tự đánh dấu đã đọc; chủ đơn giữ thông báo kết quả. Trước đây thông báo cũ còn "chưa đọc" và mở ra đơn đã ghi nhận mãi. */
+export function clearApproverNotices(r) {
+  try { db.prepare("UPDATE notifications SET read_at=datetime('now') WHERE tag=? AND read_at IS NULL AND user_id<>?").run('wpreq-' + r.id, r.user_id); } catch (e) { console.error('[workplace notices]', e.message); }
+}
+/** V5.22: dọn việc "Duyệt đơn…" còn mở của đơn không còn chờ duyệt (đơn đã xử lý ở nơi khác / dữ liệu cũ bị mở lại) – chạy khi khởi động & định kỳ */
+export function reconcileRequestTasks() {
+  let fixed = 0;
+  try {
+    const tasks = peek('tasks'); if (!Array.isArray(tasks)) return 0;
+    for (const t of tasks) {
+      if (!t || t.done || t.source !== 'workplace' || !/^wp_req_\d+$/.test(String(t.id))) continue;
+      const r = db.prepare('SELECT * FROM workplace_requests WHERE id=?').get(Number(String(t.id).slice(7)));
+      if (r && r.status === 'pending') continue;
+      if (r) { syncTask(r, 'Hệ thống (đơn đã xử lý)'); clearApproverNotices(r); fixed++; continue; }
+      serverUpdate('tasks', cur => { const list = Array.isArray(cur) ? cur : []; const i = list.findIndex(x => x && String(x.id) === String(t.id)); if (i < 0 || list[i].done) return undefined; list[i] = { ...list[i], done: true, completedAt: new Date().toISOString(), completedBy: 'Hệ thống (đơn không còn)' }; return list; }, 'workplace');
+      fixed++;
+    }
+  } catch (e) { console.error('[workplace reconcile]', e.message); }
+  return fixed;
+}
 
 // ---------------------------------------------------------------- tổng hợp cho trang
 function reqsInRange(from, to, statuses = ['approved', 'recorded']) {
@@ -1062,6 +1083,8 @@ export function mount(app, { wrap, requireAuth }) {
     return runAttendanceReminders({ day: now.day, hm: now.hm });
   }));
   startAttendanceReminders();
+  // V5.22: dọn việc duyệt đơn / thông báo chờ duyệt còn treo của đơn đã xử lý (khi khởi động và mỗi 30 phút)
+  if (process.env.NODE_ENV !== 'test') { setTimeout(reconcileRequestTasks, 5000).unref(); setInterval(reconcileRequestTasks, 30 * 60000).unref(); }
   mountEmployees(app, { wrap, requireAuth }, { toXlsx, toCsv }); // V5.7: /api/workplace/employees*, /api/workplace/employee-labels*
 }
 

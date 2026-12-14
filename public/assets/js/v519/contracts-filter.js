@@ -19,7 +19,7 @@
   function invKind(c) { return c && (c.invoiceRequired === false || c.contractType === 'nocontract') ? 'none' : 'inv'; }
   var paidOf = function (c, x) { return x && typeof x.paid === 'function' ? num(x.paid(c)) : 0; };
   /** Số tiền còn lại = Sau VAT − Đã thu (hợp đồng Đã huỷ = 0; thu thừa cho số âm) */
-  function leftOf(c, x) { return c.status === 'Đã huỷ' ? 0 : num(c.total) - paidOf(c, x); }
+  function leftOf(c, x) { return c.status === 'Đã huỷ' || c.pendingDelete === true || fold(c.status) === 'da huy' ? 0 : num(c.total) - paidOf(c, x); }
 
   // type: text | num | date | enum
   var FIELDS = [
@@ -31,7 +31,7 @@
     { id: 'ctype', label: 'Hình thức', type: 'enum', get: function (c) { return c.contractType === 'nocontract' ? 'nocontract' : 'contract'; }, opts: function () { return [['contract', 'Hợp đồng'], ['nocontract', 'Không ký HĐ – thanh toán cá nhân']]; } },
     { id: 'sales', label: 'Sales', type: 'text', sort: true, get: function (c) { return c.sales || ''; } },
     { id: 'account', label: 'Account', type: 'text', sort: true, get: function (c, x) { return String((x && typeof x.account === 'function' ? x.account(c) : c.account) || ''); } },
-    { id: 'status', label: 'Trạng thái', type: 'enum', get: function (c) { return c.status || ''; }, opts: function (x) { return list(x && x.statuses).map(function (s) { return [s, s]; }); } },
+    { id: 'status', label: 'Trạng thái', type: 'enum', get: function (c) { return c.pendingDelete === true ? 'Chờ xoá' : (c.status || ''); }, opts: function (x) { return list(x && x.statuses).concat(['Chờ xoá']).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) { return [s, s]; }); } }, // V5.22: + Chờ xoá
     { id: 'step', label: 'Hồ sơ · Kế toán', type: 'enum', get: function (c, x) { return x && typeof x.step === 'function' ? (x.step(c) || '') : ''; }, opts: function (x) { return list(x && x.steps); } },
     { id: 'docs', label: 'Hồ sơ hoàn thiện', type: 'enum', get: function (c) { return c.docsComplete === true ? 'yes' : 'no'; }, opts: function () { return [['yes', 'Đã hoàn thiện'], ['no', 'Chưa hoàn thiện']]; } },
     { id: 'signDate', label: 'Ngày ký', type: 'date', sort: true, get: function (c) { return d10(c.signDate); } },
@@ -72,7 +72,7 @@
       var a = fold(val), b = fold(cond.v);
       return op === 'contains' ? a.indexOf(b) >= 0 : op === 'ncontains' ? a.indexOf(b) < 0 : op === 'eq' ? a === b : op === 'ne' ? a !== b : true;
     }
-    if (F.type === 'enum') return op === 'eq' ? String(val) === String(cond.v) : op === 'ne' ? String(val) !== String(cond.v) : true;
+    if (F.type === 'enum') { var ea = fold(val), eb = fold(cond.v); return op === 'eq' ? ea === eb : op === 'ne' ? ea !== eb : true; } // V5.22: không phân biệt dấu / cách gõ "huỷ" – "hủy"
     if (F.type === 'date') {
       var dv = d10(cond.v); if (!dv) return true;
       if (!val) return false;
@@ -237,5 +237,9 @@
     open = (act === 'addc' || act === 'delc' || act === 'clearc' || act === 'cond' || act === 'logic' || (act === 'preset' && a === 'debt')) ? 'f' : 's';
     redraw();
   };
-  G.contractFilter = { apply: applyUi, buttons: buttons, tabs: tabs, tab: function () { return tab; }, panel: panel, core: API, state: function () { load(); return S; } };
+  // V5.22: điều kiện NGÀY trong bộ lọc → trang bỏ qua bộ lọc năm ký; đếm kết quả ngoài kỳ (không đổi số liệu tab); xoá hết bộ lọc
+  function hasDateCond() { load(); return activeConds().some(function (k) { return BY[k.f] && BY[k.f].type === 'date'; }); }
+  function count(rows, x) { load(); var out = apply(rows, S, x); if (tab !== 'all') out = out.filter(function (c) { return tabOf(c, x) === tab; }); return out.length; }
+  function reset() { load(); S = normState({ sorts: S.sorts }); tab = 'all'; open = ''; keep(); }
+  G.contractFilter = { apply: applyUi, buttons: buttons, tabs: tabs, tab: function () { return tab; }, panel: panel, core: API, state: function () { load(); return S; }, hasDateCond: hasDateCond, count: count, reset: reset };
 })(typeof window !== 'undefined' ? window : globalThis);

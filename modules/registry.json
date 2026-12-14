@@ -5,10 +5,10 @@
     {
       "id": "core",
       "name": "Lõi hệ thống",
-      "version": "5.21.0",
+      "version": "5.22.0",
       "menu": [],
       "minCore": "5.4.0",
-      "updatedAt": "2026-11-13",
+      "updatedAt": "2026-12-14",
       "note": "Phần dùng chung mọi menu: khung giao diện, đồng bộ dữ liệu, đăng nhập, phân quyền, CSDL, thông báo đẩy, AI dùng chung. Đổi lõi = cập nhật TOÀN BỘ CRM.",
       "client": {
         "js": [
@@ -21,6 +21,7 @@
           { "path": "public/assets/js/v53/ui.js", "order": 590 },
           { "path": "public/assets/js/v46/ui-v463.js", "order": 690 },
           { "path": "public/assets/js/v32/finalize.js", "order": 700 },
+          { "path": "public/assets/js/v522/input-guard.js", "order": 679 },
           { "path": "public/assets/js/v520/drawer-close.js", "order": 684 }
         ],
         "css": [
@@ -69,6 +70,7 @@
       ],
       "tests": [
         "test/api.test.js",
+        "test/input-guard-v522.test.js",
         "test/state.test.js",
         "test/workflow.test.js",
         "test/scope-v37.test.js",
@@ -215,19 +217,20 @@
     {
       "id": "deals",
       "name": "Cơ hội",
-      "version": "5.21.0",
+      "version": "5.22.0",
       "menu": [
         "deals"
       ],
       "minCore": "5.4.0",
-      "updatedAt": "2026-11-26",
+      "updatedAt": "2026-12-14",
       "client": {
         "js": [
           { "path": "public/assets/js/modules/02-deal-filters.js", "order": 20 },
           { "path": "public/assets/js/modules/03-quote-commission.js", "order": 30 },
           { "path": "public/assets/js/v54/deals.js", "order": 630 },
           { "path": "public/assets/js/v57/deals-export.js", "order": 631 },
-          { "path": "public/assets/js/v520/deals-list.js", "order": 641 }
+          { "path": "public/assets/js/v520/deals-list.js", "order": 641 },
+          { "path": "public/assets/js/v522/deals-close.js", "order": 642 }
         ],
         "css": [
           { "path": "public/assets/css/v54-deals.css", "order": 270 }
@@ -239,18 +242,19 @@
       "tests": [
         "test/deals-v54.test.js",
         "test/deals-v57.test.js",
-        "test/deals-v520.test.js"
+        "test/deals-v520.test.js",
+        "test/deals-v522.test.js"
       ]
     },
     {
       "id": "quotes",
       "name": "AI Báo giá",
-      "version": "5.15.0",
+      "version": "5.22.0",
       "menu": [
         "aiQuotes"
       ],
       "minCore": "5.4.0",
-      "updatedAt": "2026-11-12",
+      "updatedAt": "2026-12-14",
       "note": "Ratecard, mẫu Excel, luồng báo giá. Bộ gọi AI (server/ai.js) nằm ở lõi vì nhiều menu dùng chung.",
       "client": {
         "js": [
@@ -341,12 +345,12 @@
     {
       "id": "contracts",
       "name": "Hợp đồng",
-      "version": "5.21.0",
+      "version": "5.22.0",
       "menu": [
         "contracts"
       ],
       "minCore": "5.6.0",
-      "updatedAt": "2026-11-26",
+      "updatedAt": "2026-12-14",
       "client": {
         "js": [
           { "path": "public/assets/js/v58/payment-terms.js", "order": 525 },
@@ -384,18 +388,19 @@
         "test/contracts-v515.test.js",
         "test/contracts-v518.test.js",
         "test/contracts-v519.test.js",
-        "test/contracts-v521.test.js"
+        "test/contracts-v521.test.js",
+        "test/contracts-v522.test.js"
       ]
     },
     {
       "id": "revenue",
       "name": "Phiếu thu & Doanh thu",
-      "version": "5.21.0",
+      "version": "5.22.0",
       "menu": [
         "receipts"
       ],
       "minCore": "5.6.0",
-      "updatedAt": "2026-11-26",
+      "updatedAt": "2026-12-14",
       "note": "Khép vòng doanh thu: báo giá → hợp đồng → phiếu thu → hoa hồng thực thu. V5.9.1: bộ lọc thời gian trang Hợp đồng (ngày ký) & Phiếu thu (ngày thu), tách HĐ gốc / phát sinh, thu thừa, còn lại ròng.",
       "client": {
         "js": [
@@ -470,12 +475,12 @@
     {
       "id": "workplace",
       "name": "Nơi làm việc",
-      "version": "5.20.0",
+      "version": "5.22.0",
       "menu": [
         "workplace"
       ],
       "minCore": "5.4.0",
-      "updatedAt": "2026-11-25",
+      "updatedAt": "2026-12-14",
       "client": {
         "js": [
           { "path": "public/assets/js/v52/workplace-demo.js", "order": 570 },
@@ -498,7 +503,8 @@
       "tests": [
         "test/workplace-v52.test.js",
         "test/workplace-v54.test.js",
-        "test/workplace-v57.test.js"
+        "test/workplace-v57.test.js",
+        "test/workplace-v522.test.js"
       ]
     },
     {
@@ -684,12 +690,12 @@
     {
       "id": "assistant",
       "name": "Trợ lý AI",
-      "version": "5.16.0",
+      "version": "5.22.0",
       "menu": [
         "assistant"
       ],
       "minCore": "5.4.0",
-      "updatedAt": "2026-11-12",
+      "updatedAt": "2026-12-14",
       "note": "Robot góc phải: nhắc việc + hỏi đáp toàn bộ hoạt động trong phạm vi quyền (AI gọi công cụ tra cứu), hướng dẫn có liên kết mở đúng màn hình, cài đặt trợ lý riêng từng người.",
       "client": {
         "js": [

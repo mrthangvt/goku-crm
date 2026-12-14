@@ -482,6 +482,16 @@ function applyOpsTx(ops, user, onEvents) {
       // Tác vụ xác nhận tiền được khoá theo trạng thái phiếu thu thực, không thể hoàn thành thủ công qua API.
       if (key === 'tasks') {
         const rows = op.type === 'set' ? op.value : op.upserts;
+        // V5.22: việc "Duyệt đơn…" của Nơi làm việc do máy chủ đóng / mở theo trạng thái đơn → trình duyệt giữ bản cũ không mở lại được
+        if (Array.isArray(rows) && Array.isArray(current)) {
+          let srv = null;
+          for (const t of rows) {
+            if (!t || t.done || !/^wp_req_\d+$/.test(String(t.id))) continue;
+            srv = srv || new Map(current.filter(x => x && /^wp_req_\d+$/.test(String(x.id))).map(x => [String(x.id), x]));
+            const was = srv.get(String(t.id));
+            if (was && was.done) { t.done = true; t.completedAt = was.completedAt || ''; t.completedBy = was.completedBy || ''; }
+          }
+        }
         if (Array.isArray(rows)) for (const t of rows) {
           if (String(t?.autoKey||'').startsWith('receipt-confirm-') && t.done) {
             const rid = String(t.autoKey).slice('receipt-confirm-'.length);
