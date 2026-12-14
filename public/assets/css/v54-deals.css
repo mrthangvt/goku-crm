@@ -1,0 +1,49 @@
+/* Goku CRM V5.4 · Modal "+ Tạo cơ hội" (dùng lại lưới / ô chọn khách hàng của v51-customers.css) */
+.g32-modal .v54d{display:block}
+.v54d-bg .g32-modal{width:min(560px,100%)}
+.v54d h2{color:#13284a}
+.v54d h2 svg{color:#315be8;flex:none}
+.v54d-sub{margin:2px 0 16px;font-size:13.5px;line-height:1.5}
+.v54d-sub b{color:#13284a}
+.v54d .c51-grid{gap:14px 14px}
+.v54d .c51-f>span{font-size:12.5px;color:#5d6d86}
+.v54d .field{min-height:42px}
+.v54d #v54d_name{font-size:15px;font-weight:600}
+.v54d-me{min-height:42px;box-sizing:border-box;font-weight:600;color:#1b2740}
+.v54d-miss{min-height:18px;margin:12px 0 0;font-size:12.5px;color:#a86400}
+.v54d .g32-actions{margin-top:10px}
+.v54d #v54d_ok{min-width:118px}
+.v54d #v54d_ok:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.2)}
+@media (max-width:640px){
+  .v54d-bg{align-items:flex-end;padding:0}
+  .v54d-bg .g32-modal{border-radius:18px 18px 0 0;max-height:92vh;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+  .v54d .c51-grid{grid-template-columns:minmax(0,1fr)}
+  .v54d .field,.v54d #v54d_name{font-size:16px}
+  .v54d .g32-actions{position:sticky;bottom:-16px;background:#fff;padding:10px 0 4px;display:flex;gap:10px}
+  .v54d .g32-actions button{flex:1}
+}
+/* thanh mời bật thông báo (V3.9) không che modal tạo cơ hội / ô chọn khách hàng */
+body:has(.v54d-bg) .g39-bar{display:none}
+
+/* V5.7 · Xuất Excel danh sách cơ hội */
+.v57dx-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.v57dx{width:100%;max-width:560px;box-sizing:border-box;min-width:0}
+.v57dx .between{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap}
+.v57dx .between .ghost{flex:0 0 auto}
+.v57dx p{overflow-wrap:anywhere}
+.v57dx h2{display:flex;align-items:center;gap:8px;font-size:19px;margin:0}
+.v57dx-opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #e3e8f2;border-radius:12px;margin:10px 0;cursor:pointer}
+.v57dx-opt:has(input:checked){border-color:#315be8;background:#f3f6ff}
+.v57dx-opt input{margin-top:3px;accent-color:#315be8}
+.v57dx-opt small{display:block;color:#6b778c;font-size:12.5px;margin-top:3px;line-height:1.45}
+.v57dx-note{font-size:12.5px}
+.v57dx .g32-actions .btn{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:560px){.v57dx h2{font-size:17px}.v57dx-opt{padding:10px 12px}.v57dx .g32-actions{flex-direction:column-reverse}.v57dx .g32-actions button{width:100%;justify-content:center}}
+
+/* V5.20 – bộ lọc tháng + hộp sửa link */
+.g520-month{min-width:130px}
+.g520-modalbg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px}
+.g520-modal{background:var(--card,#fff);color:var(--text,#0f172a);border-radius:14px;padding:20px;width:min(520px,100%);display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.g520-modal h3{margin:0}.g520-modal label{display:grid;gap:4px;font-weight:600;font-size:13px}
+.g520-modal input{padding:9px 11px;border:1px solid var(--line,#cbd5e1);border-radius:8px;font:inherit}
+.g520-hint{margin:0;font-size:12px;opacity:.7}.g520-row{display:flex;gap:8px;justify-content:flex-end}

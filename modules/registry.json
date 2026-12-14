@@ -1,0 +1,748 @@
+{
+  "schema": 1,
+  "description": "Sổ đăng ký modul Goku CRM (V5.4). Mỗi menu là một modul; core = phần dùng chung. Đường dẫn tính từ thư mục gốc dự án. \"order\" = thứ tự nạp TOÀN CỤC (không đổi khi tách modul).",
+  "modules": [
+    {
+      "id": "core",
+      "name": "Lõi hệ thống",
+      "version": "5.21.0",
+      "menu": [],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-13",
+      "note": "Phần dùng chung mọi menu: khung giao diện, đồng bộ dữ liệu, đăng nhập, phân quyền, CSDL, thông báo đẩy, AI dùng chung. Đổi lõi = cập nhật TOÀN BỘ CRM.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/modules/01-core.js", "order": 10 },
+          { "path": "public/assets/js/v32/sync.js", "order": 200 },
+          { "path": "public/assets/js/v35/workflow.js", "order": 260 },
+          { "path": "public/assets/js/v37/core.js", "order": 280 },
+          { "path": "public/assets/js/v39/app.js", "order": 350 },
+          { "path": "public/assets/js/v49/profile.js", "order": 490 },
+          { "path": "public/assets/js/v53/ui.js", "order": 590 },
+          { "path": "public/assets/js/v46/ui-v463.js", "order": 690 },
+          { "path": "public/assets/js/v32/finalize.js", "order": 700 },
+          { "path": "public/assets/js/v520/drawer-close.js", "order": 684 }
+        ],
+        "css": [
+          { "path": "public/assets/css/app.css", "order": 10 },
+          { "path": "public/assets/css/v32.css", "order": 20 },
+          { "path": "public/assets/css/v33.css", "order": 30 },
+          { "path": "public/assets/css/v34.css", "order": 40 },
+          { "path": "public/assets/css/v35.css", "order": 50 },
+          { "path": "public/assets/css/v37.css", "order": 70 },
+          { "path": "public/assets/css/v38.css", "order": 80 },
+          { "path": "public/assets/css/v39.css", "order": 90 },
+          { "path": "public/assets/css/v40.css", "order": 100 },
+          { "path": "public/assets/css/v46.css", "order": 130 },
+          { "path": "public/assets/css/v53-ui.css", "order": 240 },
+          { "path": "public/assets/css/v520-drawer-close.css", "order": 295 },
+          { "path": "public/assets/css/v521-mobile.css", "order": 296 }
+        ],
+        "files": [
+          "public/assets/js/boot.js",
+          "public/assets/js/v39/pwa.js",
+          "public/assets/js/manifest.json",
+          "public/index.html",
+          "public/sw.js",
+          "public/offline.html",
+          "public/manifest.webmanifest",
+          "public/assets/vendor/xlsx.full.min.js"
+        ]
+      },
+      "server": [
+        "server/index.js",
+        "server/config.js",
+        "server/db.js",
+        "server/state.js",
+        "server/auth.js",
+        "server/scope.js",
+        "server/policy.js",
+        "server/field-guard.js",
+        "server/push.js",
+        "server/workflow.js",
+        "server/settings.js",
+        "server/profile.js",
+        "server/reminders.js",
+        "server/demo-clean.js",
+        "server/ai.js",
+        "server/modules.js"
+      ],
+      "tests": [
+        "test/api.test.js",
+        "test/state.test.js",
+        "test/workflow.test.js",
+        "test/scope-v37.test.js",
+        "test/settings-v37.test.js",
+        "test/reset-v37.test.js",
+        "test/storage-v47.test.js",
+        "test/v40.test.js",
+        "test/demo-clean-v47.test.js",
+        "test/update-v48.test.js",
+        "test/pwa-v39.test.js",
+        "test/migrate-v50.test.js",
+        "test/openai-v462.test.js",
+        "test/modules-v54.test.js",
+        "test/receipts-v511.test.js"
+      ]
+    },
+    {
+      "id": "chat",
+      "name": "Trò chuyện",
+      "version": "5.21.0",
+      "menu": [
+        "chat"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-26",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v49/chat-demo.js", "order": 480 },
+          { "path": "public/assets/js/v49/chat.js", "order": 500 },
+          { "path": "public/assets/js/v54/chat-format.js", "order": 660 },
+          { "path": "public/assets/js/v54/chat.js", "order": 670 },
+          { "path": "public/assets/js/v521/chat-mobile.js", "order": 675 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v49-chat.css", "order": 180 },
+          { "path": "public/assets/css/v54-chat.css", "order": 290 },
+          { "path": "public/assets/css/v521-chat.css", "order": 297 }
+        ]
+      },
+      "server": [
+        "server/chat.js"
+      ],
+      "tests": [
+        "test/chat-v49.test.js",
+        "test/chat-v51.test.js",
+        "test/chat-v54.test.js"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "name": "Tổng quan",
+      "version": "5.12.0",
+      "menu": [
+        "dashboard"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-11",
+      "note": "Mục tiêu kinh doanh, KPI & hoa hồng Sales (sales-calc.js dùng chung máy chủ và giao diện).",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v46/sales-calc.js", "order": 400 },
+          { "path": "public/assets/js/v46/targets.js", "order": 430 }
+        ],
+        "css": []
+      },
+      "server": [
+        "server/commission.js",
+        "public/assets/js/v46/sales-calc.js"
+      ],
+      "tests": [
+        "test/finance-v46.test.js"
+      ]
+    },
+    {
+      "id": "customers",
+      "name": "Khách hàng",
+      "version": "5.4.0",
+      "menu": [
+        "customers",
+        "contacts"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v37/customers.js", "order": 290 },
+          { "path": "public/assets/js/v51/customers.js", "order": 540 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v51-customers.css", "order": 210 }
+        ]
+      },
+      "server": [],
+      "tests": [
+        "test/customers-v51.test.js"
+      ]
+    },
+    {
+      "id": "leads",
+      "name": "Lead Marketing",
+      "version": "5.4.0",
+      "menu": [
+        "leads"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "note": "Trang danh sách Lead nằm trong lõi (01-core.js); modul này gồm duyệt chỉnh sửa / xoá Lead.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v38/requests.js", "order": 330 }
+        ],
+        "css": []
+      },
+      "server": [
+        "server/requests.js"
+      ],
+      "tests": []
+    },
+    {
+      "id": "zalo",
+      "name": "Zalo OA",
+      "version": "5.4.0",
+      "menu": [
+        "zalo"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/modules/10-zalo-oa.js", "order": 160 },
+          { "path": "public/assets/js/v47/zalo-oa.js", "order": 440 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v47-zalo-oa.css", "order": 140 }
+        ]
+      },
+      "server": [
+        "server/zalo.js"
+      ],
+      "tests": [
+        "test/zalo-v47.test.js"
+      ]
+    },
+    {
+      "id": "deals",
+      "name": "Cơ hội",
+      "version": "5.21.0",
+      "menu": [
+        "deals"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-26",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/modules/02-deal-filters.js", "order": 20 },
+          { "path": "public/assets/js/modules/03-quote-commission.js", "order": 30 },
+          { "path": "public/assets/js/v54/deals.js", "order": 630 },
+          { "path": "public/assets/js/v57/deals-export.js", "order": 631 },
+          { "path": "public/assets/js/v520/deals-list.js", "order": 641 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v54-deals.css", "order": 270 }
+        ]
+      },
+      "server": [
+        "server/deals-v54.js"
+      ],
+      "tests": [
+        "test/deals-v54.test.js",
+        "test/deals-v57.test.js",
+        "test/deals-v520.test.js"
+      ]
+    },
+    {
+      "id": "quotes",
+      "name": "AI Báo giá",
+      "version": "5.15.0",
+      "menu": [
+        "aiQuotes"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-12",
+      "note": "Ratecard, mẫu Excel, luồng báo giá. Bộ gọi AI (server/ai.js) nằm ở lõi vì nhiều menu dùng chung.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/modules/06-ai-knowledge.js", "order": 60 },
+          { "path": "public/assets/js/lib/excel-v26.js", "order": 70 },
+          { "path": "public/assets/data/template-v26.js", "order": 80 },
+          { "path": "public/assets/js/modules/07-quote-builder.js", "order": 90 },
+          { "path": "public/assets/js/lib/excel-v27.js", "order": 100 },
+          { "path": "public/assets/data/template-v27.js", "order": 110 },
+          { "path": "public/assets/js/modules/08-quote-permissions.js", "order": 120 },
+          { "path": "public/assets/data/ratecard-2026.js", "order": 130 },
+          { "path": "public/assets/data/template-v28.js", "order": 140 },
+          { "path": "public/assets/js/modules/09-ratecard-vat.js", "order": 150 },
+          { "path": "public/assets/data/template-v31.js", "order": 180 },
+          { "path": "public/assets/js/v55/quote-template.js", "order": 185 },
+          { "path": "public/assets/js/modules/12-ratecard-ops.js", "order": 190 },
+          { "path": "public/assets/js/v34/quote-advisor.js", "order": 250 },
+          { "path": "public/assets/js/v36/quote-flow.js", "order": 270 },
+          { "path": "public/assets/js/v37/ai.js", "order": 310 },
+          { "path": "public/assets/js/v55/quotes.js", "order": 315 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v36.css", "order": 60 }
+        ],
+        "files": [
+          "public/assets/data/ratecard-2026.json"
+        ]
+      },
+      "server": [
+        "server/quote-review.js",
+        "public/assets/data/ratecard-2026.json"
+      ],
+      "tests": [
+        "test/ai-v36.test.js",
+        "test/quote-review.test.js",
+        "test/quote-template-v55.test.js",
+        "test/quotes-v55.test.js",
+        "test/quote-label-v515.test.js"
+      ]
+    },
+    {
+      "id": "projects",
+      "name": "Dự án",
+      "version": "5.17.0",
+      "menu": [
+        "projects"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-13",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v38/projects.js", "order": 340 },
+          { "path": "public/assets/js/v47/projects.js", "order": 460 },
+          { "path": "public/assets/js/v51/projects.js", "order": 520 },
+          { "path": "public/assets/js/v54/projects.js", "order": 620 },
+          { "path": "public/assets/js/v513/pmx-calc.js", "order": 622 },
+          { "path": "public/assets/js/v513/pmx.js", "order": 623 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v47-projects.css", "order": 160 },
+          { "path": "public/assets/css/v51-projects.css", "order": 190 },
+          { "path": "public/assets/css/v54-projects.css", "order": 260 },
+          { "path": "public/assets/css/v513-pmx.css", "order": 262 }
+        ]
+      },
+      "server": [
+        "server/pm.js",
+        "server/pm-v47.js",
+        "server/pm-v51.js",
+        "server/pm-v54.js",
+        "server/pmx.js",
+        "server/pmx-import.js",
+        "server/pmx-import-cli.js",
+        "server/pmx-v516.js"
+      ],
+      "tests": [
+        "test/pm-v38.test.js",
+        "test/pm-v47.test.js",
+        "test/pm-v51.test.js",
+        "test/pm-v54.test.js",
+        "test/pmx-calc-v513.test.js",
+        "test/pmx-v513.test.js",
+        "test/pmx-import-v513.test.js",
+        "test/pmx-v516.test.js",
+        "test/pmx-v517.test.js"
+      ]
+    },
+    {
+      "id": "contracts",
+      "name": "Hợp đồng",
+      "version": "5.21.0",
+      "menu": [
+        "contracts"
+      ],
+      "minCore": "5.6.0",
+      "updatedAt": "2026-11-26",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v58/payment-terms.js", "order": 525 },
+          { "path": "public/assets/js/v515/invoice-flow.js", "order": 526 },
+          { "path": "public/assets/js/v51/contracts.js", "order": 530 },
+          { "path": "public/assets/js/v58/contracts-pay.js", "order": 535 },
+          { "path": "public/assets/js/v59/lark-base.js", "order": 536 },
+          { "path": "public/assets/js/v59/contracts-io.js", "order": 537 },
+          { "path": "public/assets/js/v519/contracts-filter.js", "order": 538 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v51-contracts.css", "order": 200 },
+          { "path": "public/assets/css/v58-contracts.css", "order": 205 },
+          { "path": "public/assets/css/v59-contracts-io.css", "order": 206 }
+        ]
+      },
+      "server": [
+        "server/contracts-v51.js",
+        "server/contracts-v58.js",
+        "server/contracts-v59.js",
+        "server/contracts-v515.js",
+        "public/assets/js/v58/payment-terms.js",
+        "public/assets/js/v515/invoice-flow.js",
+        "public/assets/js/v59/lark-base.js",
+        "public/assets/js/v519/contracts-filter.js",
+        "server/receipt-orphans.js"
+      ],
+      "tests": [
+        "test/contracts-v51.test.js",
+        "test/contracts-v53.test.js",
+        "test/payment-terms-v58.test.js",
+        "test/contracts-v58.test.js",
+        "test/contracts-v59.test.js",
+        "test/contracts-v591.test.js",
+        "test/contracts-v515.test.js",
+        "test/contracts-v518.test.js",
+        "test/contracts-v519.test.js",
+        "test/contracts-v521.test.js"
+      ]
+    },
+    {
+      "id": "revenue",
+      "name": "Phiếu thu & Doanh thu",
+      "version": "5.21.0",
+      "menu": [
+        "receipts"
+      ],
+      "minCore": "5.6.0",
+      "updatedAt": "2026-11-26",
+      "note": "Khép vòng doanh thu: báo giá → hợp đồng → phiếu thu → hoa hồng thực thu. V5.9.1: bộ lọc thời gian trang Hợp đồng (ngày ký) & Phiếu thu (ngày thu), tách HĐ gốc / phát sinh, thu thừa, còn lại ròng.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v59/period.js", "order": 218 },
+          { "path": "public/assets/js/v32/revenue.js", "order": 220 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v59-period.css", "order": 207 }
+        ]
+      },
+      "server": [],
+      "tests": [
+        "test/period-v591.test.js",
+        "test/contract-vat-v510.test.js",
+        "test/acceptance-vat-v515.test.js"
+      ]
+    },
+    {
+      "id": "tasks",
+      "name": "Việc cần làm",
+      "version": "5.4.0",
+      "menu": [
+        "tasks"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v40/tasks-simple.js", "order": 370 },
+          { "path": "public/assets/js/v51/tasks-mine.js", "order": 560 }
+        ],
+        "css": []
+      },
+      "server": [],
+      "tests": []
+    },
+    {
+      "id": "calendar",
+      "name": "Lịch công ty & Email",
+      "version": "5.7.0",
+      "menu": [
+        "calendar",
+        "mail"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-02",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/modules/04-calendar-mail.js", "order": 40 },
+          { "path": "public/assets/js/v54/lunar.js", "order": 640 },
+          { "path": "public/assets/js/v54/calendar.js", "order": 650 },
+          { "path": "public/assets/js/v57/mail-link.js", "order": 655 },
+          { "path": "public/assets/js/v57/mail.js", "order": 657 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v54-calendar.css", "order": 280 },
+          { "path": "public/assets/css/v57-mail.css", "order": 285 }
+        ]
+      },
+      "server": [
+        "server/calendar-v54.js",
+        "server/lark.js",
+        "server/mail-v57.js",
+        "server/zoho-mail.js",
+        "public/assets/js/v57/mail-link.js"
+      ],
+      "tests": [
+        "test/calendar-v54.test.js",
+        "test/email-v57.test.js"
+      ]
+    },
+    {
+      "id": "workplace",
+      "name": "Nơi làm việc",
+      "version": "5.20.0",
+      "menu": [
+        "workplace"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-25",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v52/workplace-demo.js", "order": 570 },
+          { "path": "public/assets/js/v52/workplace.js", "order": 580 },
+          { "path": "public/assets/js/v54/workplace.js", "order": 680 },
+          { "path": "public/assets/js/v57/workplace-hr-core.js", "order": 681 },
+          { "path": "public/assets/js/v57/workplace-hr-demo.js", "order": 682 },
+          { "path": "public/assets/js/v57/workplace-hr.js", "order": 683 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v52-workplace.css", "order": 230 },
+          { "path": "public/assets/css/v57-workplace-hr.css", "order": 231 }
+        ]
+      },
+      "server": [
+        "server/workplace.js",
+        "server/workplace-v57.js",
+        "public/assets/js/v57/workplace-hr-core.js"
+      ],
+      "tests": [
+        "test/workplace-v52.test.js",
+        "test/workplace-v54.test.js",
+        "test/workplace-v57.test.js"
+      ]
+    },
+    {
+      "id": "notifications",
+      "name": "Thông báo",
+      "version": "5.4.0",
+      "menu": [
+        "notifications"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "note": "Gửi thông báo đẩy (server/push.js) nằm ở lõi.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v40/notifications.js", "order": 360 }
+        ],
+        "css": []
+      },
+      "server": [],
+      "tests": []
+    },
+    {
+      "id": "marketing",
+      "name": "Phòng Marketing",
+      "version": "5.21.0",
+      "menu": [
+        "marketing"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-26",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v41/mkt-calc.js", "order": 390 },
+          { "path": "public/assets/js/v41/marketing.js", "order": 410 },
+          { "path": "public/assets/js/v47/mkt-plan.js", "order": 470 },
+          { "path": "public/assets/js/v57/mkt-status.js", "order": 475 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v41.css", "order": 110 },
+          { "path": "public/assets/css/v47-mkt-plan.css", "order": 170 },
+          { "path": "public/assets/css/v57-mkt-status.css", "order": 175 }
+        ]
+      },
+      "server": [
+        "server/mkt.js",
+        "server/mkt-v47.js",
+        "public/assets/js/v41/mkt-calc.js",
+        "public/assets/js/v47/mkt-plan.js"
+      ],
+      "tests": [
+        "test/mkt-v41.test.js",
+        "test/mkt-plan-v47.test.js",
+        "test/mkt-v57.test.js"
+      ]
+    },
+    {
+      "id": "email",
+      "name": "Email Marketing",
+      "version": "5.4.0",
+      "menu": [
+        "marketing"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "note": "Thẻ Email trong Phòng Marketing.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v47/email-mkt.js", "order": 450 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v47-email-mkt.css", "order": 150 }
+        ]
+      },
+      "server": [
+        "server/email-mkt.js"
+      ],
+      "tests": [
+        "test/email-mkt-v47.test.js"
+      ]
+    },
+    {
+      "id": "reports",
+      "name": "Báo cáo",
+      "version": "5.4.0",
+      "menu": [
+        "reports"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v37/reports.js", "order": 320 }
+        ],
+        "css": []
+      },
+      "server": [],
+      "tests": []
+    },
+    {
+      "id": "hunter",
+      "name": "AI Tìm khách hàng",
+      "version": "5.4.0",
+      "menu": [
+        "marketing",
+        "projectNews"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-10-27",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v43/hunter.js", "order": 420 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v43.css", "order": 120 }
+        ]
+      },
+      "server": [
+        "server/hunter.js"
+      ],
+      "tests": [
+        "test/hunter-v43.test.js",
+        "test/hunter-v44.test.js",
+        "test/hunter-v45.test.js"
+      ]
+    },
+    {
+      "id": "admin",
+      "name": "Trung tâm quản trị · Tài khoản · Cấu hình",
+      "version": "5.17.0",
+      "menu": [
+        "adminCenter",
+        "settings"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-13",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/v514/theme.js", "order": 12 },
+          { "path": "public/assets/js/modules/05-admin-center.js", "order": 50 },
+          { "path": "public/assets/js/v32/accounts.js", "order": 210 },
+          { "path": "public/assets/js/v32/integrations.js", "order": 230 },
+          { "path": "public/assets/js/v33/diagnostics.js", "order": 240 },
+          { "path": "public/assets/js/v37/settings.js", "order": 300 },
+          { "path": "public/assets/js/v40/permissions.js", "order": 380 },
+          { "path": "public/assets/js/v50/upgrade-check.js", "order": 510 },
+          { "path": "public/assets/js/v51/admin.js", "order": 550 },
+          { "path": "public/assets/js/v54/modules-admin.js", "order": 685 },
+          { "path": "public/assets/js/v514/shell.js", "order": 689 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v51-admin.css", "order": 220 },
+          { "path": "public/assets/css/v514-shell.css", "order": 900 },
+          { "path": "public/assets/css/v517-font.css", "order": 905 }
+        ],
+        "files": [
+          "public/assets/css/fonts/BeVietnamPro-OFL.txt",
+          "public/assets/css/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-latin-800-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "public/assets/css/fonts/be-vietnam-pro-vietnamese-800-normal.woff2"
+        ]
+      },
+      "server": [
+        "server/admin-v51.js",
+        "server/brand-v53.js",
+        "server/gdrive.js",
+        "server/quote-drive.js"
+      ],
+      "tests": [
+        "test/admin-v51.test.js",
+        "test/brand-v53.test.js",
+        "test/gdrive-v510.test.js",
+        "test/theme-v514.test.js",
+        "test/quote-drive-v515.test.js"
+      ]
+    },
+    {
+      "id": "assistant",
+      "name": "Trợ lý AI",
+      "version": "5.16.0",
+      "menu": [
+        "assistant"
+      ],
+      "minCore": "5.4.0",
+      "updatedAt": "2026-11-12",
+      "note": "Robot góc phải: nhắc việc + hỏi đáp toàn bộ hoạt động trong phạm vi quyền (AI gọi công cụ tra cứu), hướng dẫn có liên kết mở đúng màn hình, cài đặt trợ lý riêng từng người.",
+      "client": {
+        "js": [
+          { "path": "public/assets/js/modules/11-assistant.js", "order": 170 },
+          { "path": "public/assets/js/v53/assistant-core.js", "order": 600 },
+          { "path": "public/assets/js/v53/assistant.js", "order": 610 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v53-assistant.css", "order": 250 }
+        ]
+      },
+      "server": [
+        "server/assistant-v53.js",
+        "server/assistant-v55.js",
+        "public/assets/js/v53/assistant-core.js"
+      ],
+      "tests": [
+        "test/assistant-v53.test.js",
+        "test/assistant-v55.test.js"
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "Tài chính & Tài sản",
+      "version": "5.9.0",
+      "menu": [
+        "finance"
+      ],
+      "minCore": "5.6.0",
+      "updatedAt": "2026-11-08",
+      "note": "Sổ thu chi theo tài khoản quỹ, tiền về (nối Phiếu thu đã xác nhận & lịch thanh toán HĐ), báo cáo tháng / quý / năm, đề xuất chi & mua sắm, tài sản + QR, license, kiểm kê. BOD toàn quyền, Kế toán ghi sổ, Quản trị hệ thống chỉ xem + quản lý phân quyền (V5.7; mức theo vai trò chỉnh được, cấp quyền riêng từng tài khoản). Xuất Excel lưu trữ nhiều sheet (V5.7). Dữ liệu ở bảng SQL fin_* (không qua kv state).",
+      "client": {
+        "js": [
+          { "path": "public/assets/vendor/qrcode-generator.min.js", "order": 686 },
+          { "path": "public/assets/js/v56/finance-calc.js", "order": 687 },
+          { "path": "public/assets/js/v56/finance.js", "order": 688 }
+        ],
+        "css": [
+          { "path": "public/assets/css/v56-finance.css", "order": 300 }
+        ],
+        "files": [
+          "public/assets/vendor/jsqr.min.js",
+          "public/assets/vendor/LICENSES-v56.txt"
+        ]
+      },
+      "server": [
+        "server/finance-v56.js",
+        "public/assets/js/v56/finance-calc.js"
+      ],
+      "tests": [
+        "test/finance-v56.test.js",
+        "test/finance-v57.test.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+/* Goku CRM V5.4 · Lịch công ty – đặt phòng họp + âm lịch (v54/calendar.js, v54/lunar.js) */
+/* ---- âm lịch trong lịch tháng / tuần / ngày ---- */
+.c54-dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:4px}
+.c54-dayhead .v23-daynum{margin-bottom:0}
+.c54-lunar{font-size:10.5px;font-weight:600;color:#93a0b4;white-space:nowrap;letter-spacing:.1px;line-height:1}
+.c54-lunar.first{color:#c2410c;font-weight:800}
+.c54-lunar.feast{color:#d1435b;font-weight:800}
+.v23-daycell.other .c54-lunar{opacity:.65}
+.v23-weekname .c54-lunar{margin-left:4px;font-size:11px}
+.c54-today{background:#f5f8ff}
+.c54-lunarline{font-size:12.5px;color:#6b7a90;margin-top:3px}
+.c54-lunarline b{color:#d1435b}
+.c54-dayacts,.c54-headacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.c54-chiproom{display:block;font-size:10.5px;opacity:.8;font-weight:600}
+/* ---- lưới phòng họp ---- */
+.c54-gridtools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+.c54-gridtools b{font-size:15px}
+.c54-gridacts{display:flex;gap:8px;flex-wrap:wrap}
+.c54-muted{color:#7b889c;font-size:13px}
+.c54-gridwrap{border:1px solid #e3e9f2;border-radius:12px;overflow:auto;max-width:100%;background:#fff;max-height:740px}
+.c54-form [hidden],.c54-acard [hidden]{display:none!important}
+.c54-grid{display:grid;position:relative;min-width:min-content}
+.c54-corner,.c54-colhead{position:sticky;top:0;z-index:3;background:#f8fafc;border-bottom:1px solid #e3e9f2;min-height:48px}
+.c54-corner{left:0;z-index:4}
+.c54-colhead{padding:8px 10px;border-left:1px solid #e9eef5;border-top:3px solid var(--rc,#315be8);min-width:0}
+.c54-colhead b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c54-colhead small{display:block;font-size:11.5px;color:#7b889c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c54-times{position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #e9eef5}
+.c54-hour{position:relative;border-bottom:1px solid #eef2f7;box-sizing:border-box}
+.c54-hour span{position:absolute;top:3px;right:6px;font-size:11px;color:#8794a8;font-weight:600}
+.c54-col{position:relative;border-left:1px solid #e9eef5;cursor:copy;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f3f6fa 25px,#f3f6fa 26px,transparent 26px,transparent 51px,#e7ecf3 51px,#e7ecf3 52px)}
+.c54-col:hover{background-color:#fafcff}
+.c54-block{position:absolute;box-sizing:border-box;border:0;border-left:4px solid var(--rc,#315be8);border-radius:8px;padding:4px 7px;text-align:left;background:color-mix(in srgb,var(--rc,#315be8) 14%,#fff);color:#1e2a3d;cursor:pointer;overflow:hidden;box-shadow:0 1px 2px #0f172a14;font:inherit;z-index:1}
+.c54-block:hover{box-shadow:0 4px 14px #0f172a26;z-index:2}
+.c54-block b{display:block;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c54-block small{display:block;font-size:11px;color:#56657c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c54-block.short{padding:2px 7px;display:flex;gap:6px;align-items:center}
+.c54-block.short small{display:none}
+.c54-block.mine{background:color-mix(in srgb,var(--rc,#315be8) 24%,#fff)}
+.c54-block.invited:after{content:'Mời';position:absolute;right:5px;top:4px;font-size:9.5px;font-weight:800;color:#fff;background:var(--rc,#315be8);border-radius:5px;padding:1px 4px}
+.c54-now{position:absolute;left:0;right:0;height:0;border-top:2px solid #e5484d;z-index:2;pointer-events:none}
+.c54-hint{font-size:12px;color:#8a96a8;margin:8px 2px 0}
+.c54-empty{border:1px dashed #cfd8e6;border-radius:12px;padding:30px 18px;text-align:center;color:#5d6b80;background:#fafcff;line-height:1.6}
+/* ---- form đặt phòng ---- */
+.c54-form h2,.c54-detail h2{margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:8px}
+.c54-fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:12px}
+.c54-fgrid label,.c54-lab{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#3b4a61;min-width:0}
+.c54-fgrid .full{grid-column:1/-1}
+.c54-fgrid .field{width:100%;box-sizing:border-box}
+.c54-time2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c54-roominfo{font-weight:500;color:#6b7a90;font-size:12px;display:flex;align-items:center;gap:6px}
+.c54-roominfo i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.c54-people>.c54-lab{flex-direction:row;align-items:baseline;gap:6px}
+.c54-lab small{font-weight:600;color:#7b889c}
+.c54-people{display:flex;flex-direction:column;gap:6px}
+.c54-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center}
+.c54-chip{display:inline-flex;align-items:center;gap:6px;background:#eef3ff;border:1px solid #d9e3fb;border-radius:999px;padding:2px 4px 2px 3px;font-size:12.5px;font-weight:600;color:#25324a;max-width:100%}
+.c54-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c54-chip.warn{background:#fff5e6;border-color:#f6c77b}
+.c54-chip>b{background:#f59e0b;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-size:11px}
+.c54-chip button{border:0;background:transparent;color:#7b889c;cursor:pointer;font-size:12px;padding:2px 5px;border-radius:50%}
+.c54-chip button:hover{background:#0001;color:#c0262d}
+.c54-search{position:relative}
+.c54-drop{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #dfe6f0;border-radius:12px;box-shadow:0 16px 40px #0f172a2b;max-height:250px;overflow:auto;z-index:20;padding:4px}
+.c54-drop button{display:flex;gap:9px;align-items:center;width:100%;border:0;background:none;padding:6px 8px;border-radius:9px;text-align:left;cursor:pointer;font:inherit}
+.c54-drop button:hover{background:#f1f5ff}
+.c54-drop b{display:block;font-size:13px}
+.c54-drop small{display:block;font-size:11.5px;color:#7b889c}
+.c54-check{margin-top:14px}
+.c54-alert{border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.5;margin-top:8px}
+.c54-alert ul{margin:5px 0 4px;padding-left:18px}
+.c54-alert small{color:#6b7a90}
+.c54-alert.ok{background:#ecfbf4;color:#14774f;border:1px solid #bfeed7;font-weight:600}
+.c54-alert.warn{background:#fff8eb;color:#7a4a05;border:1px solid #f6d69c}
+.c54-alert.bad{background:#fff1f1;color:#a3141c;border:1px solid #f7c3c5}
+.c54-alert.info{background:#f4f7fb;color:#56657c;border:1px solid #e3e9f2}
+.c54-note{font-size:12px;color:#7b889c;margin:10px 0 0;line-height:1.5}
+.c54-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.c54-warnbtn{background:#d97706!important;border-color:#d97706!important}
+.c54-danger{color:#c0262d!important}
+.c54-actions .ghost.on{background:#eef3ff;border-color:#9db5f6;color:#244bc4}
+/* ---- chi tiết ---- */
+.c54-dot{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+.c54-dl{display:grid;gap:7px;margin:12px 0;font-size:13.5px}
+.c54-dl>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+.c54-dl span{color:#7b889c}
+.c54-dl b{font-weight:600;color:#1e2a3d;overflow-wrap:anywhere}
+.c54-dl small{color:#7b889c;font-weight:500}
+.c54-dl a{color:#2d63e0}
+.c54-content{white-space:pre-wrap;background:#f6f8fc;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#334155;overflow-wrap:anywhere}
+.c54-h3{font-size:14px;margin:14px 0 8px}
+.c54-attlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.c54-att{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;min-width:0}
+.c54-att span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.c54-att small{display:block;font-size:11.5px;color:#8a96a8;font-weight:600}
+.c54-att small.ok{color:#14915e}
+.c54-att small.bad{color:#c0262d}
+/* ---- quản trị phòng họp ---- */
+.c54-admin-intro{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.c54-admin-intro h3{margin:0 0 4px;font-size:16px}
+.c54-admin-intro p{margin:0;color:#6b7a90;font-size:13px;max-width:640px;line-height:1.5}
+.c54-acard{border:1px solid #e3e9f2;border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
+.c54-acard-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.c54-editor{border-color:#bcd0fb;box-shadow:0 6px 24px #315be814}
+.c54-table{display:flex;flex-direction:column}
+.c54-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #eef2f7;flex-wrap:wrap}
+.c54-row:first-child{border-top:0}
+.c54-row.off{opacity:.6}
+.c54-rmain{flex:1 1 220px;min-width:0}
+.c54-rmain b{display:block;font-size:14px}
+.c54-rmain small{display:block;color:#7b889c;font-size:12px;overflow-wrap:anywhere}
+.c54-swatch{width:14px;height:14px;border-radius:5px;flex:none}
+.c54-pill{font-size:11.5px;font-weight:700;background:#f1f4f9;color:#53627a;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.c54-pill.ok{background:#e7f8ef;color:#14774f}
+.c54-pill.off{background:#fdeaea;color:#b4232a}
+.ghost.sm{padding:5px 11px;font-size:12.5px}
+.c54-colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.c54-color input{position:absolute;opacity:0;pointer-events:none}
+.c54-color i{display:block;width:26px;height:26px;border-radius:8px;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px #d5dde9}
+.c54-color input:checked+i{box-shadow:0 0 0 2px #1e2a3d}
+.c54-colors input[type=color]{width:34px;height:30px;border:1px solid #d5dde9;border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.c54-check1{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:600!important}
+.c54-hl input{border-color:#7ea4f6!important;background:#f5f8ff}
+.c54-modalbg .g32-modal{width:min(760px,100%)}
+@media(max-width:800px){
+  .c54-gridwrap{max-height:none}
+  .c54-headacts .ghost{display:none}
+}
+@media(max-width:560px){
+  .c54-fgrid{grid-template-columns:1fr}
+  .c54-dl>div{grid-template-columns:1fr;gap:1px}
+  .c54-lunar{font-size:9px}
+  .c54-dayhead{flex-direction:column;align-items:center;gap:0}
+  .c54-gridtools .c54-muted{display:block}
+  .c54-actions>*{flex:1 1 auto}
+  .c54-modalbg .g32-modal{padding:16px}
+}
+@media(max-width:480px){
+  .v23-daycell .v23-eventchip{background:var(--evcolor,#315be8)!important;opacity:.8}
+  .c54-gridtools>div:first-child{display:flex;flex-direction:column}
+}

@@ -1,0 +1,21 @@
+/* V5.21 – Trò chuyện: nút thả cảm xúc dưới tin + giao diện điện thoại */
+.c49-reacts .add{opacity:.55;min-width:0!important;width:auto!important;height:26px!important;min-height:0!important;max-height:26px;padding:0 9px!important;display:inline-flex;align-items:center;border-radius:14px!important}.c49-reacts.c521-empty{margin-top:2px}.c49-reacts.c521-empty .add{padding:1px 8px}.c49-reacts .add:hover{opacity:1}
+@media (max-width:730px){
+  /* khung chat cố định, cao đúng phần màn hình còn thấy → bám sát bàn phím */
+  body.c49-on.c49-cur{overflow:hidden}
+  body.c49-on.c49-cur .c49{position:fixed;left:0;right:0;top:var(--c521-top,0px);height:var(--c521-h,100dvh);z-index:1100;background:#fff}
+  body.c49-on.c49-cur .c49-main{display:flex}
+  body.c49-on.c49-cur .c49 .c49-comp{margin:0;border-radius:0;border-width:1px 0 0 0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
+  body.c521-kb.c49-on.c49-cur .c49 .c49-comp{padding-bottom:0}
+  .c49-comp[data-c521]{display:flex;flex-direction:column}
+  .c521-row{display:flex;align-items:flex-end;gap:2px;padding:6px 6px 6px 4px}
+  .c521-row textarea{flex:1 1 auto;min-width:0;padding:9px 10px!important;font-size:16px!important;background:#f3f4fb;border-radius:18px;max-height:140px}
+  .c521-row>button{flex:0 0 auto;width:38px;height:38px;border:0;background:transparent;border-radius:50%;color:#5b6582;display:grid;place-items:center;font-size:20px;cursor:pointer}
+  .c521-row>.c49-send{margin-left:0;width:40px;height:40px;border-radius:50%;background:var(--c49-grad,linear-gradient(135deg,#4f46e5,#9333ea));color:#fff}
+  .c521-dots{font-weight:700;letter-spacing:1px}
+  .c521-extras{display:none;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px 0;border-bottom:1px solid #eef0fa}
+  .c49-comp.c521-open .c521-extras{display:flex}
+  .c521-extras>button{width:40px;height:40px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#5b6582}
+  .c521-extras .c54-fmt{flex:0 0 100%;order:9}
+  .c49-comp .c49-suggest{left:6px;right:6px}
+}

@@ -1,0 +1,5 @@
+/* V5.21 – điện thoại: giữ cố định khung khi bấm vào ô nhập (iOS phóng to nếu chữ ô nhập < 16px) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:900px),(pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea,.field{font-size:16px!important}
+}

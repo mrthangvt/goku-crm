@@ -1,0 +1,112 @@
+[
+  {
+    "id": "CASE-001",
+    "group": "Ảnh",
+    "title": "Ảnh kiến trúc nhiều đợt",
+    "brief": "Khách yêu cầu ảnh tiến độ theo từng tháng tại dự án nhiều tòa nhà.",
+    "guidance": "Hỏi số lần chụp, tòa/phân khu mỗi lần, số góc, quyền vào công trường, điều kiện thời tiết, flycam và mức chỉnh ảnh. Tách chi phí di chuyển nếu theo hợp đồng.",
+    "output": "Lịch chụp từng đợt, số ảnh hoàn chỉnh/đợt, định dạng và độ phân giải bàn giao.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-002",
+    "group": "Ảnh",
+    "title": "Ảnh lifestyle dự án có talent",
+    "brief": "Bộ ảnh lifestyle cho khu căn hộ cao cấp, cần diễn viên và bối cảnh nội thất.",
+    "guidance": "Hỏi insight khách hàng, đối tượng mục tiêu, số talent, diễn xuất, makeup/stylist, props, ngày chụp, quyền sử dụng hình ảnh và số lần chỉnh sửa.",
+    "output": "Shotlist, số ảnh đã retouch, giấy tờ bản quyền hình ảnh và điều kiện sử dụng.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-003",
+    "group": "Phim",
+    "title": "Phim review công trình có flycam",
+    "brief": "Khách muốn một phim giới thiệu dự án, sử dụng flycam, voice và quay nhiều địa điểm.",
+    "guidance": "Hỏi mục tiêu phim, độ dài, số phiên bản tỉ lệ 16:9/9:16, thời gian quay, lịch bay, voice, phụ đề, bản quyền âm nhạc và hậu kỳ.",
+    "output": "Số video, thời lượng, bản cắt, độ phân giải, voice/subtitles và vòng sửa.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-004",
+    "group": "Phim",
+    "title": "Sản xuất phim và hậu kỳ riêng",
+    "brief": "Khách có footage sẵn nhưng mong nhận phim mới với chất lượng quảng cáo.",
+    "guidance": "Xác nhận có quay bổ sung không, footage nguồn có bản quyền/chất lượng ra sao, dựng, color, VFX, phụ đề, âm thanh, voice thuộc hạng mục nào.",
+    "output": "Bảng phân chia sản xuất mới vs hậu kỳ; danh mục file nguồn và sản phẩm cuối.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-005",
+    "group": "Tour 360",
+    "title": "Tour 360 chụp thực tế",
+    "brief": "Khách cần tour 360 của nhà mẫu và khu tiện ích.",
+    "guidance": "Hỏi số điểm panorama, diện tích, lịch chụp, hotspot, sơ đồ mặt bằng, hosting, nhúng website, quản lý cập nhật khi thay đổi hiện trạng.",
+    "output": "Số điểm view, tính năng hotspot, ảnh panorama, URL bàn giao và thời hạn hosting.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-006",
+    "group": "Tour 360",
+    "title": "Tour CGI khác Tour chụp thực",
+    "brief": "Dự án chưa xây dựng nhưng khách hỏi tour 360 để bán hàng.",
+    "guidance": "Hỏi rõ cần tour 3D dựng bằng CGI hay chụp thực tế; kiểm tra bản vẽ 3D có sẵn, mức hoàn thiện model, số cảnh, số góc, đầu ra và engine.",
+    "output": "Bảng scope dựng model, render panorama, hotspot và tích hợp tour; không dùng nhầm Ratecard tour thực.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-007",
+    "group": "3D",
+    "title": "Dựng model từ CAD cho phối cảnh",
+    "brief": "Khách có bản vẽ CAD nhưng chưa có model 3D, cần phối cảnh nội thất.",
+    "guidance": "Hỏi số tầng, diện tích, độ chi tiết model, phong cách nội thất, số góc, ảnh tham chiếu, vật liệu, độ phân giải, số vòng sửa.",
+    "output": "Tách phí dựng model và phí render phối cảnh, xác nhận đầu vào và đầu ra.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-008",
+    "group": "3D",
+    "title": "Chỉ render từ model có sẵn",
+    "brief": "Khách đã có model 3D chất lượng cao và muốn tạo 5 góc render.",
+    "guidance": "Kiểm tra định dạng/chất lượng model, texture, ánh sáng, mức sửa, camera, số góc, deadline và trách nhiệm khi model lỗi.",
+    "output": "5 góc render cùng độ phân giải/format, giới hạn sửa và điều kiện model nguồn.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-009",
+    "group": "UE",
+    "title": "UE chọn căn và lọc giỏ hàng",
+    "brief": "Chủ đầu tư muốn ứng dụng tương tác UE chạy tại sàn bán hàng, chọn căn theo trạng thái.",
+    "guidance": "Hỏi có model UE/BIM hay không, dữ liệu tồn kho API hay Excel, bộ lọc, cập nhật realtime, số màn hình/kiosk, PC cấu hình, triển khai và bảo trì.",
+    "output": "Danh sách màn hình/chức năng, dữ liệu nguồn, hạ tầng triển khai, bản build và tài liệu vận hành.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-010",
+    "group": "UE",
+    "title": "Ứng dụng UE có VR, tour và masterplan",
+    "brief": "Khách muốn masterplan tương tác, nội thất, VR và video render.",
+    "guidance": "Tách chức năng UE realtime, model 3D, tour VR, render video/ảnh và phần cứng; hỏi rõ quyền sử dụng model và đầu ra theo từng module.",
+    "output": "Danh mục module UE, model, content, nền tảng, thiết bị và kế hoạch nghiệm thu theo mốc.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  },
+  {
+    "id": "CASE-011",
+    "group": "Quy trình chung",
+    "title": "Báo giá hỗn hợp nhiều VAT",
+    "brief": "Một đề bài bao gồm Ảnh, Phim, Tour 360 và App UE.",
+    "guidance": "Phân loại từng hạng mục và VAT theo bản chất dịch vụ, yêu cầu Kế toán xác nhận thuế; không áp một thuế suất chung hoặc suy đoán được miễn thuế.",
+    "output": "Bảng Quote có đơn giá trước VAT, từng dòng VAT và tổng sau VAT; ghi rõ các trường cần xác nhận.",
+    "source": "Tình huống minh họa nội bộ – chưa duyệt",
+    "status": "pending"
+  }
+]

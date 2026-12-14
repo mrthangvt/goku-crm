@@ -1,0 +1,35 @@
+/* Goku CRM V5.14 · menu trái kéo độ rộng / thu về biểu tượng · nút Sáng / Tối (v514/shell.js, v514/theme.js) */
+.g514-grip{display:none}
+@media (min-width:1181px){
+  .side{position:sticky}
+  .g514-grip{display:block;position:absolute;top:0;right:0;width:6px;height:100%;cursor:col-resize;z-index:30;touch-action:none}
+  .g514-grip::after{content:'';position:absolute;top:0;bottom:0;right:0;width:2px;background:transparent;transition:background .15s}
+  .g514-grip:hover::after,.g514-grip:focus-visible::after,html.g514-dragging .g514-grip::after{background:#3d8bfa}
+  .g514-grip:focus{outline:none}
+  html.g514-dragging,html.g514-dragging *{cursor:col-resize!important;user-select:none!important}
+  html.g514-sz .app > .side{width:var(--g514-side)!important;min-width:0;transition:none}
+  html.g514-sz .side .nav > span:not(.navicon):not(.navBadge):not(.v24-new){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  /* chỉ biểu tượng */
+  html.g514-mini .side{padding:0 8px!important}
+  html.g514-mini .side .brand{justify-content:center;padding:13px 6px!important;margin:0 -8px!important}
+  html.g514-mini .side .brand .brandtext,html.g514-mini .side .brand > span:not(.logo),html.g514-mini .side .brand small,html.g514-mini .side .b53-edit{display:none!important}
+  html.g514-mini .side .org{display:none!important}
+  html.g514-mini .side small{font-size:0!important;padding:8px 0 4px!important;border-top:1px solid #ffffff1f;margin:6px 6px 0}
+  html.g514-mini .side .nav{justify-content:center;padding:12px 4px!important;gap:0;position:relative}
+  html.g514-mini .side .nav > span:not(.navicon):not(.navBadge){display:none!important}
+  html.g514-mini .side .nav .navicon{width:auto}
+  html.g514-mini .side .nav .navicon .g463-ic{width:21px;height:21px}
+  html.g514-mini .side .nav .navBadge{position:absolute;top:5px;right:6px;margin:0;padding:0 5px;min-width:16px;height:16px;line-height:16px;font-size:10px;text-align:center}
+  html.g514-mini .side .sidefoot{padding:12px 6px!important;display:flex;justify-content:center}
+  html.g514-mini .side .sidefoot .g49-foot > span:not(.g49-av){display:none!important}
+  html.g514-mini .side .sidefoot .g49-foot{justify-content:center;padding:0;width:auto}
+}
+/* nút & menu giao diện */
+.g514-tbtn{cursor:pointer;padding:0}
+.g514-tbtn svg{display:block}
+.g514-tm{position:fixed;z-index:3000;background:#fff;border:1px solid #e1e8f1;border-radius:12px;box-shadow:0 14px 36px rgba(20,40,80,.18);padding:6px;min-width:190px}
+.g514-tm-h{font-size:11px;font-weight:700;color:#7b879c;text-transform:uppercase;letter-spacing:.6px;padding:6px 10px 4px}
+.g514-tm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:9px 10px;border-radius:8px;color:#24324a;font-size:14px;text-align:left;cursor:pointer}
+.g514-tm button:hover{background:#f2f5fa}
+.g514-tm button.on{color:#2269d9;font-weight:600}
+.g514-tm button b{margin-left:auto}

@@ -1,0 +1,44 @@
+/* Goku CRM V3.8 · Quản lý dự án & duyệt chỉnh sửa */
+.v38-tabs{display:flex;gap:8px;margin:16px 0}
+.v38-tabs button{border:1px solid #d9e2ef;background:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;color:#344054}
+.v38-tabs button.on{background:#1f6fe5;color:#fff;border-color:#1f6fe5}
+.v38-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v38-cards.mini{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.v38-cards.mini strong{font-size:20px}
+.v38-chips{display:flex;flex-wrap:wrap;gap:6px}
+.v38-chips button{border:1px solid #d9e2ef;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.v38-chips button.on{background:#eef4ff;border-color:#1f6fe5;color:#1f5fd0;font-weight:700}
+.v38-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.c-gray{background:#f2f4f7;color:#475467}.c-blue{background:#eef4ff;color:#1f5fd0}.c-purple{background:#f4f3ff;color:#5925dc}.c-gold{background:#fff7e6;color:#9a5b00}.c-green{background:#ecfdf3;color:#067647}.c-red{background:#fef3f2;color:#b42318}
+.v38-bar{display:inline-block;width:80px;height:7px;border-radius:7px;background:#eef2f7;vertical-align:middle;overflow:hidden;margin-right:6px}.v38-bar i{display:block;height:100%;background:#1f6fe5}
+.v38-prog small{font-weight:700;font-size:12px}
+.v38-red{color:#b42318!important;font-weight:700}
+.v38-tbl td{vertical-align:top}
+.v38-filters{gap:8px;flex-wrap:wrap}
+.v38-board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;margin-top:14px;overflow-x:auto}
+.v38-col{background:#f7f9fc;border-radius:12px;padding:10px;min-height:200px}
+.v38-colh{border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between}
+.v38-tcard{background:#fff;border:1px solid #e3e9f3;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+.v38-tcard:hover{border-color:#9dbcf3}
+.v38-tt{font-weight:700;font-size:14px;margin-bottom:4px}
+.v38-tmeta{display:flex;justify-content:space-between;font-size:12px;color:#475467;margin-top:6px}
+.v38-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}
+.v38-sprint{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border:1px solid #e3e9f3;border-radius:10px;margin-top:8px;cursor:pointer}
+.v38-sprint.on{border-color:#1f6fe5;background:#f7faff}
+.v38-x{padding:4px 8px;font-size:12px}
+.v38-steps{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+.v38-steps button{border:1px solid #d9e2ef;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;color:#475467}
+.v38-steps button.on{font-weight:800;border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
+.v38-steps button:disabled{cursor:default}
+.v38-need{background:#fff7e6;border:1px solid #ffe0a3;color:#8a5300;border-radius:10px;padding:8px 12px;font-size:13px;margin:6px 0}
+.v38-ro{background:#f2f4f7;border-radius:10px;padding:8px 12px;font-size:13px;color:#475467}
+.v38-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px}
+.v38-drawer textarea.field{width:100%;box-sizing:border-box}
+.v38-drawer .btnrow{display:flex;gap:10px;margin-top:14px}
+.v38-approve{margin:16px 0;border:1px solid #ffe0a3;background:#fffbf2}
+.v38-req{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #f1e3c2}
+.v38-chgs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;font-size:13px}
+.v38-lock{background:#fff7e6;border:1px solid #ffe0a3;border-radius:10px;padding:8px 12px;font-size:13px;color:#8a5300;margin:10px 0}
+.v38-rqline{font-size:13px;padding:6px 10px;border-radius:8px;margin:4px 0;background:#f2f4f7}
+.v38-rqline.st-approved{background:#ecfdf3;color:#067647}.v38-rqline.st-rejected{background:#fef3f2;color:#b42318}.v38-rqline.st-pending{background:#eef4ff;color:#1f5fd0}
+@media(max-width:900px){.v38-cards{grid-template-columns:repeat(2,1fr)}.v38-grid{grid-template-columns:1fr}.v38-board{grid-template-columns:repeat(5,240px)}}

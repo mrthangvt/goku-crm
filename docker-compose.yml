@@ -1,0 +1,13 @@
+services:
+  goku-crm:
+    build: .
+    container_name: goku-crm
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DATA_DIR: /app/data
+    ports:
+      - "127.0.0.1:3000:3000"   # chỉ mở cho Nginx trên cùng máy
+    volumes:
+      - ./data:/app/data

@@ -1,0 +1,45 @@
+/* Goku CRM V3.4 – navigation scroll, quote review, approved knowledge */
+@media (min-width:761px){
+ .side{display:flex!important;flex-direction:column!important;overflow:hidden!important;height:100vh!important;height:100dvh!important;min-height:0!important}
+ .side>.brand,.side>.org{flex:0 0 auto}
+ .side>.sidefoot{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;flex:0 0 auto;margin:0 -11px!important}
+ .side>.g34-side-scroll{min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-color:#567394 transparent;scrollbar-width:thin;overscroll-behavior:contain;padding-bottom:10px}
+ .side>.g34-side-scroll::-webkit-scrollbar{width:6px}
+ .side>.g34-side-scroll::-webkit-scrollbar-thumb{background:#567394;border-radius:12px}
+ .side>.g34-side-scroll::-webkit-scrollbar-track{background:transparent}
+}
+@media(max-width:760px){
+ .side{display:flex!important;flex-direction:column!important;overflow-y:hidden!important}
+ .side>.brand,.side>.org{flex:0 0 auto}
+ .side>.g34-side-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
+ .side>.sidefoot{position:static!important;flex:0 0 auto;margin:0 -11px!important}
+}
+.g34-review{border-radius:16px;border:1px solid #d8e4f4;background:#f9fbff;padding:20px 22px;margin:18px 0;box-shadow:0 4px 20px rgba(19,46,89,.03)}
+.g34-review.warn{border-color:#eadbbb;background:#fffdf8}.g34-review.critical{border-color:#edcfcf;background:#fffafa}.g34-review.ok{border-color:#c8e7d5;background:#fbfffc}
+.g34-review-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.g34-review-title strong{font-size:15px;color:#13365b}.g34-review-title span{font-size:12px;font-weight:800;color:#ab6c14}
+.g34-review.ok .g34-review-title span{color:#187853}.g34-review.critical .g34-review-title span{color:#bd4242}
+.g34-review p{color:#627791;font-size:12px;line-height:1.6;margin:8px 0 12px}
+.g34-briefsum{background:#fff;border:1px solid #e6edf4;border-radius:9px;padding:9px 12px;margin:10px 0;font-size:12px;color:#415d7c}
+.g34-questions{border-left:3px solid #3167bd;padding:8px 13px;background:#fff;border-radius:6px;margin:9px 0}
+.g34-review details{font-size:12px;line-height:1.65;color:#445d79}.g34-review details summary{cursor:pointer;font-weight:800;color:#315fa1}.g34-review li{margin:4px 0}
+.g34-review-list{border-top:1px solid #e4eaf2;display:grid;gap:7px;padding-top:10px;font-size:12px;color:#a3631e}
+.g34-review-list .g34-block{color:#b94040;font-weight:700}
+.g34-pass{font-size:12px;color:#19724b;padding-top:10px}
+.g34-review-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.g34-review-actions span{font-size:12px;color:#516a8b;font-weight:700}
+.g34-knowledge{padding:24px;border:1px solid #e1eaf3;border-radius:14px;background:#fff;margin:12px 0 20px}
+.g34-knowledge h3{color:#13395d;font-size:18px;margin:0 0 8px}.g34-knowledge>p{color:#687990;font-size:13px;line-height:1.7}
+.g34-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:19px}
+.g34-grid label{font-size:12px;font-weight:800;color:#405976;display:flex;flex-direction:column;gap:6px}
+.g34-grid .full{grid-column:1/-1}.g34-grid input,.g34-grid textarea,.g34-grid select{width:100%;min-width:0;background:#fbfcff;color:#132e50;border:1px solid #d5e2f0;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:400}
+.g34-grid textarea{min-height:84px;resize:vertical}
+.g34-kb-actions{display:flex;align-items:center;gap:9px;margin-top:14px;flex-wrap:wrap}
+.g34-import{cursor:pointer;border:1px solid #cddbea;border-radius:8px;padding:10px 13px;font-weight:700;color:#2a547e;font-size:12px}
+.g34-kb-row{border-bottom:1px solid #e7edf4;display:flex;align-items:start;justify-content:space-between;gap:15px;padding:14px 0}
+.g34-kb-row strong{color:#233e61}.g34-kb-row small{display:block;color:#8495a9;margin:5px 0}.g34-kb-row p{font-size:12px;color:#57718d;line-height:1.6;margin:5px 0}
+.g34-kb-buttons{display:flex;gap:6px;flex-shrink:0}.g34-kb-buttons button{border:1px solid #d7e3f2;background:#f8fbff;color:#315f9f;padding:7px 10px;border-radius:8px;font-size:12px}
+.g34-kb-empty{padding:30px;text-align:center;color:#74869d;background:#f8fafd;border:1px dashed #d8e2ee;border-radius:8px}
+.g34-kb-hint{padding:12px 14px;margin-top:17px!important;background:#f7faff;border:1px solid #e1eaf5;border-radius:8px;color:#60748d;font-size:12px;line-height:1.6}
+.v28-brief select,.v26-card select,.g34-grid select{background-position:right 12px center!important;padding-right:34px!important}
+@media(max-width:800px){.g34-grid{grid-template-columns:1fr}.g34-review{padding:14px 13px}.g34-knowledge{padding:16px}.g34-kb-row{flex-direction:column}.g34-review-actions{align-items:flex-start}}

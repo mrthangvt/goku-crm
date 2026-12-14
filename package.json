@@ -1,0 +1,34 @@
+{
+  "name": "goku-crm",
+  "version": "5.21.0",
+  "private": true,
+  "description": "Goku CRM – Sales, Marketing, Hợp đồng, Phiếu thu, Hoa hồng, AI báo giá, Lark & Zalo OA",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning server/index.js",
+    "create-admin": "node --disable-warning=ExperimentalWarning scripts/create-admin.js",
+    "reset-password": "node --disable-warning=ExperimentalWarning scripts/reset-password.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "ui-check": "node scripts/ui-check.mjs",
+    "migrate": "node --disable-warning=ExperimentalWarning scripts/migrate-from.js",
+    "capacity": "node --disable-warning=ExperimentalWarning scripts/capacity.mjs",
+    "module:list": "node scripts/modules.mjs list",
+    "module:check": "node scripts/modules.mjs check",
+    "module:sync": "node scripts/modules.mjs sync",
+    "module:bump": "node scripts/modules.mjs bump",
+    "module:pack": "node scripts/modules.mjs pack",
+    "module:install": "node scripts/modules.mjs install",
+    "module:rollback": "node scripts/modules.mjs rollback"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "nodemailer": "^10.1.7",
+    "web-push": "3.6.7"
+  }
+}

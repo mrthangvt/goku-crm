@@ -1,0 +1,7 @@
+/* V5.20 – nút đóng nổi cho khung chi tiết */
+.g520-closestack{position:fixed;z-index:100001;display:flex;flex-direction:column;gap:8px;width:44px;align-items:center}
+.g520-x{width:44px;height:44px;border-radius:50%;border:0;background:#0f172a;color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.g520-x:hover{background:#dc2626}
+.g520-pin{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(15,23,42,.75);color:#fff;font-size:13px;cursor:pointer;opacity:.85}
+.g520-closestack.g520-off .g520-x{display:none}.g520-closestack.g520-off .g520-pin{opacity:.5}
+.g520-closestack.g520-in .g520-x{background:#dc2626}
