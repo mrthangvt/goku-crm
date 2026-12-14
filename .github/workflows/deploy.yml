@@ -22,14 +22,18 @@ permissions:
 
 jobs:
   test:
-    name: Kiểm thử
+    name: Kiểm thử (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '26']   # 26 = bản đang chạy trên VPS
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - name: Kiểm tra modul (module:check)
@@ -90,7 +94,7 @@ jobs:
           # Không dùng --delete: tệp trên VPS không có trong repo được để nguyên.
           rsync -rlz --checksum --omit-dir-times --no-perms --no-owner --no-group \
             --exclude='/.git/' --exclude='/.github/' --exclude='/.env' --exclude='/.env.*.local' \
-            --exclude='/data/' --exclude='/node_modules/' --exclude='/dist/' --exclude='*.log' \
+            --exclude='/data' --exclude='/node_modules/' --exclude='/dist/' --exclude='*.log' \
             -e "$SSH" ./ "$VPS_USER@$VPS_HOST:$VPS_APP_DIR/"
 
       - name: Cài thư viện + khởi động lại PM2 trên VPS

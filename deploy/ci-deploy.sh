@@ -40,6 +40,14 @@ npm run -s backup
 npm ci --omit=dev --no-audit --no-fund
 mkdir -p "$DATA/logs" "$DATA/backups"
 
+# Mã được đồng bộ bằng root → trả quyền sở hữu về đúng user chạy CRM (chủ thư mục), không đi theo symlink data/.env
+OWNER=$(stat -c '%U:%G' .)
+if [ "$(id -u)" = 0 ] && [ "${OWNER%%:*}" != root ]; then
+  echo "• Trả quyền sở hữu mã nguồn về $OWNER"
+  chown -R -P -h "$OWNER" .
+  find "$DATA/backups" -maxdepth 1 -user root -name 'goku-crm-*.sqlite' -exec chown "$OWNER" {} + 2>/dev/null || true
+fi
+
 # 4. Khởi động lại
 if [ -n "${SERVICE:-}" ]; then
   echo "• Khởi động lại dịch vụ systemd: $SERVICE"
