@@ -5,7 +5,7 @@ Từ V5.22, không cần giải nén zip và gõ lệnh trên Terminal nữa. Qu
 1. Sửa mã → commit → `git push` lên nhánh `main` (hoặc gộp Pull Request vào `main`).
 2. GitHub tự chạy `npm ci` → `npm run module:check` → `npm test`.
 3. Nếu test xanh: GitHub SSH vào VPS, đồng bộ mã (rsync) vào thư mục CRM, rồi chạy `deploy/ci-deploy.sh`
-   (= `deploy/update.sh`: sao lưu CSDL → `npm install --omit=dev` → khởi động lại PM2) và chờ `/api/health` trả OK.
+   (sao lưu CSDL → `npm ci --omit=dev` → khởi động lại dịch vụ systemd hoặc PM2) và chờ `/api/health` trả OK.
 4. Test đỏ → **không** triển khai, VPS giữ nguyên bản cũ.
 
 **Không bao giờ bị gửi lên / ghi đè:** `.env`, `data/` (CSDL, `secret.key`, tệp đính kèm, backup, log), `node_modules/`.
@@ -44,6 +44,7 @@ Repo trên GitHub → **Settings → Secrets and variables → Actions → New r
 | `VPS_PORT` | Cổng SSH nếu không phải 22 | Không |
 | `VPS_KNOWN_HOSTS` | Dòng in ra từ lệnh `ssh-keyscan` ở bước 1 | Không (nên có) |
 | `VPS_EXTRA_PATH` | Thư mục chứa `node`/`pm2` nếu không nằm trong PATH, vd `/www/server/nodejs/v22.13.0/bin` | Không |
+| `VPS_SERVICE` | Tên dịch vụ systemd đang chạy CRM (nếu không dùng PM2), vd `goku-crm` | Không |
 
 ### Bước 3. (Tuỳ chọn) Bắt duyệt trước khi lên VPS
 

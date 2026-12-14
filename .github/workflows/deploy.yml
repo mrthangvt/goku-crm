@@ -1,9 +1,9 @@
 # Goku CRM · Kiểm thử + tự triển khai lên VPS
 # - Mọi lần push / Pull Request: cài thư viện, kiểm tra modul, chạy toàn bộ test.
 # - Push lên nhánh main (hoặc bấm "Run workflow"): test xanh → đồng bộ mã lên VPS qua SSH → bash deploy/ci-deploy.sh
-#   (sao lưu, npm install --omit=dev, khởi động lại PM2, kiểm tra /api/health).
+#   (sao lưu, npm ci --omit=dev, khởi động lại systemd/PM2, kiểm tra /api/health).
 # .env và data/ (CSDL, secret.key, tệp đính kèm, backup) KHÔNG BAO GIỜ bị gửi lên hay ghi đè.
-# Cần các GitHub Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_APP_DIR (tuỳ chọn: VPS_PORT, VPS_KNOWN_HOSTS, VPS_EXTRA_PATH).
+# Cần các GitHub Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_APP_DIR (tuỳ chọn: VPS_PORT, VPS_KNOWN_HOSTS, VPS_EXTRA_PATH, VPS_SERVICE).
 # Hướng dẫn: docs/TRIEN-KHAI-TU-DONG.md
 name: Kiểm thử & Triển khai
 
@@ -100,9 +100,10 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
           VPS_EXTRA_PATH: ${{ secrets.VPS_EXTRA_PATH }}
+          VPS_SERVICE: ${{ secrets.VPS_SERVICE }}
         run: |
           ssh -i ~/.ssh/deploy_key -p "${VPS_PORT:-22}" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$VPS_USER@$VPS_HOST" "EXTRA_PATH='$VPS_EXTRA_PATH' bash -l '$VPS_APP_DIR/deploy/ci-deploy.sh' '${GITHUB_SHA::7}'"
+            "$VPS_USER@$VPS_HOST" "EXTRA_PATH='$VPS_EXTRA_PATH' SERVICE='$VPS_SERVICE' bash -l '$VPS_APP_DIR/deploy/ci-deploy.sh' '${GITHUB_SHA::7}'"
 
       - name: Xoá khoá SSH
         if: always()
