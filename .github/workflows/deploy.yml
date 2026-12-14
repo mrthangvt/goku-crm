@@ -73,7 +73,15 @@ jobs:
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # bỏ ký tự \r (Windows) và khoảng trắng đầu/cuối dòng thường lẫn vào khi copy từ Terminal
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed '/^$/d' > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null 2>&1; then
+            echo "::error::VPS_SSH_KEY không phải khoá riêng hợp lệ. Dán lại TOÀN BỘ kết quả 'cat ~/.ssh/goku_deploy' (từ dòng -----BEGIN OPENSSH PRIVATE KEY----- đến -----END OPENSSH PRIVATE KEY-----, không phải tệp .pub)."
+            head -1 ~/.ssh/deploy_key | grep -q 'BEGIN OPENSSH PRIVATE KEY' || echo "::error::Dòng đầu của khoá không phải '-----BEGIN OPENSSH PRIVATE KEY-----'."
+            tail -1 ~/.ssh/deploy_key | grep -q 'END OPENSSH PRIVATE KEY' || echo "::error::Dòng cuối của khoá không phải '-----END OPENSSH PRIVATE KEY-----' (thiếu phần cuối?)."
+            echo "Số dòng đã dán: $(wc -l < ~/.ssh/deploy_key) (khoá ed25519 thường có 7 dòng)"
+            exit 1
+          fi
           if [ -n "$VPS_KNOWN_HOSTS" ]; then
             printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
