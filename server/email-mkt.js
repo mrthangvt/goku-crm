@@ -660,12 +660,18 @@ async function sendRow(row, msg, sub) {
     return false;
   }
 }
-let sysBusy = false;
-/** Thư hệ thống (xác nhận huỷ, xin xác nhận đăng ký): không phải quảng cáo → không giới hạn khung giờ. */
-export async function processSystem() {
-  if (sysBusy) return 0; sysBusy = true;
+let sysRun = null;
+/** Thư hệ thống (xác nhận huỷ, xin xác nhận đăng ký): không phải quảng cáo → không giới hạn khung giờ.
+ *  V5.22: nếu đang có lượt gửi chạy (vd setImmediate sau khi xếp hàng) thì CHỜ lượt đó xong thay vì trả 0 ngay,
+ *  để "Chạy gửi" / worker luôn thấy kết quả nhất quán (trước đây test email-mkt-v47 lỗi ngẫu nhiên vì tranh chấp này). */
+export function processSystem() {
+  if (sysRun) return sysRun;
+  sysRun = processSystemOnce().finally(() => { sysRun = null; });
+  return sysRun;
+}
+async function processSystemOnce() {
   let n = 0;
-  try {
+  {
     const rows = db.prepare("SELECT * FROM em_sends WHERE status='queued' AND kind IN ('unsub_confirm','optin') AND (next_try_at IS NULL OR next_try_at<=?) ORDER BY id LIMIT 50").all(iso());
     for (const row of rows) {
       const sub = subRow(row.subscriber_id);
@@ -678,7 +684,7 @@ export async function processSystem() {
       if (ok && row.kind === 'unsub_confirm') db.prepare('UPDATE em_subscribers SET unsub_confirm_at=? WHERE id=?').run(iso(), sub.id);
       if (ok) n++;
     }
-  } finally { sysBusy = false; }
+  }
   return n;
 }
 let busy = false, lastTick = null;
