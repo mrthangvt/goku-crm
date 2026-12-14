@@ -43,6 +43,7 @@ Repo trên GitHub → **Settings → Secrets and variables → Actions → New r
 | `VPS_APP_DIR` | Thư mục CRM đang chạy, vd `/www/wwwroot/goku-crm` | Có |
 | `VPS_PORT` | Cổng SSH nếu không phải 22 | Không |
 | `VPS_KNOWN_HOSTS` | Dòng in ra từ lệnh `ssh-keyscan` ở bước 1 | Không (nên có) |
+| `VPS_EXTRA_PATH` | Thư mục chứa `node`/`pm2` nếu không nằm trong PATH, vd `/www/server/nodejs/v22.13.0/bin` | Không |
 
 ### Bước 3. (Tuỳ chọn) Bắt duyệt trước khi lên VPS
 
@@ -59,6 +60,6 @@ Actions → "Kiểm thử & Triển khai" → Run workflow → `main`. Bước "
 - **Thiếu GitHub Secrets** → thêm đủ 4 secret bắt buộc.
 - **Permission denied (publickey)** → khoá công khai chưa nằm trong `authorized_keys` của đúng `VPS_USER`, hoặc dán thiếu dòng của khoá riêng.
 - **Host key verification failed** → `VPS_KNOWN_HOSTS` sai IP/cổng; xoá secret này để dùng `ssh-keyscan` tự động.
-- **Không tìm thấy Node.js** → phiên SSH không có Node trong PATH. Trên VPS: `ln -s "$(command -v node)" /usr/local/bin/node`, tương tự `npm`, `pm2`.
+- **Không tìm thấy Node.js / pm2** → script tự dò `/www/server/nodejs/v22+/bin`, nvm, `/usr/local/bin`. Nếu vẫn không thấy: thêm secret `VPS_EXTRA_PATH` = thư mục chứa `node` và `pm2` (vd `/www/server/nodejs/v22.13.0/bin`).
 - **Chưa có .env** → thư mục `VPS_APP_DIR` sai, hoặc chưa cài lần đầu (`deploy/install.sh`).
 - **CRM không trả lời /api/health** → xem `pm2 logs goku-crm --lines 50`. Quay lại bản trước: Actions → chọn lần chạy xanh trước đó → Re-run, hoặc `git revert` rồi push; dữ liệu khôi phục từ `data/backups/`.

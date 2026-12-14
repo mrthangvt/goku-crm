@@ -6,16 +6,26 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 REV="${1:-}"
 
-# Phiên SSH không tương tác đôi khi không có node/pm2 trong PATH (aaPanel, nvm) → thử các chỗ hay gặp.
-if ! command -v node >/dev/null 2>&1; then
-  [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 || true
-  for d in /www/server/nodejs/v22*/bin /www/server/nodejs/*/bin /usr/local/bin; do [ -x "$d/node" ] && PATH="$d:$PATH"; done
-  export PATH
+# Phiên SSH không tương tác thường KHÔNG có node / npm / pm2 trong PATH (aaPanel cài Node ở /www/server/nodejs/vXX/bin,
+# hoặc nvm) → tự dò các chỗ hay gặp. Có thể chỉ định tay bằng biến EXTRA_PATH (secret VPS_EXTRA_PATH trong GitHub).
+[ -n "${EXTRA_PATH:-}" ] && PATH="$EXTRA_PATH:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && { . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 || true; }
+for d in /www/server/nodejs/v2[2-9]*/bin "$HOME"/.nvm/versions/node/v2[2-9]*/bin /usr/local/bin /usr/bin; do
+  [ -d "$d" ] || continue
+  if ! command -v node >/dev/null 2>&1 && [ -x "$d/node" ]; then PATH="$d:$PATH"; fi
+  if ! command -v pm2 >/dev/null 2>&1 && [ -x "$d/pm2" ]; then PATH="$PATH:$d"; fi
+done
+# pm2 cài toàn cục bằng npm của Node đang dùng
+if command -v npm >/dev/null 2>&1 && ! command -v pm2 >/dev/null 2>&1; then
+  g="$(npm prefix -g 2>/dev/null)/bin"; [ -x "$g/pm2" ] && PATH="$PATH:$g"
 fi
+export PATH
 command -v node >/dev/null 2>&1 || { echo "✗ Không tìm thấy Node.js trên VPS (cần >= 22.13)."; exit 1; }
 [ -f .env ] || { echo "✗ Chưa có $(pwd)/.env – cài lần đầu bằng deploy/install.sh rồi mới bật tự triển khai."; exit 1; }
 
 echo "Goku CRM $(node -p "require('./package.json').version") ${REV:+(commit $REV)} · Node $(node -v) · $(pwd)"
+if command -v pm2 >/dev/null 2>&1; then echo "• PM2: $(command -v pm2)"; else
+  echo "✗ Không tìm thấy pm2 trên VPS. Thêm secret VPS_EXTRA_PATH = thư mục chứa pm2 (lệnh: dirname \$(readlink -f \$(which pm2)) trong Terminal aaPanel)."; exit 1; fi
 bash deploy/update.sh
 
 PORT=$(grep -E '^PORT=' .env | tail -1 | cut -d= -f2 | tr -d '"'"'"' \r')
