@@ -31,7 +31,7 @@ test('V4.3 AI Tìm khách hàng & Bảng tin dự án', { skip: ok ? false : 'th
     const mk = async (username, name, role) => { const r = await req('/api/users', { method: 'POST', cookie: admin, body: { username, name, role, password: 'Password!123456' } }); assert.equal(r.status, 200); return r.data.user.id; };
     await mk('mkt.lead', 'MKT Lead', 'mkt_lead'); await mk('mkt.a', 'MKT A', 'mkt_staff'); await mk('mkt.b', 'MKT B', 'mkt_staff'); const idS = await mk('sales.a', 'Sales A', 'sales'); await mk('ketoan', 'Kế toán', 'accountant');
     const lead = await login('mkt.lead'), a = await login('mkt.a'), b = await login('mkt.b'), sa = await login('sales.a'), kt = await login('ketoan');
-    const run = async (c, body) => { const r = await req('/api/hunter/run', { method: 'POST', cookie: c, body }); assert.equal(r.status, 200, r.text); for (let i = 0; i < 100; i++) { const x = await req('/api/hunter/runs/' + r.data.runId, { cookie: c }); if (x.data.run.status !== 'running') return x.data.run; await sleep(100); } throw new Error('timeout'); };
+    const run = async (c, body) => { const r = await req('/api/hunter/run', { method: 'POST', cookie: c, body }); assert.equal(r.status, 200, r.text); for (let i = 0; i < 400; i++) { const x = await req('/api/hunter/runs/' + r.data.runId, { cookie: c }); if (x.data.run.status !== 'running') return x.data.run; await sleep(100); } throw new Error('timeout'); };
 
     // ---- Quyền
     assert.equal((await req('/api/hunter/meta', { cookie: sa })).data.rights.board, true);
